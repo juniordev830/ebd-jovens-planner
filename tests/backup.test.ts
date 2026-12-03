@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newLesson } from '../src/lesson.ts';
-import { makeBackup, newBackupLessons, readBackup } from '../src/backup.ts';
+import { decodeBackup, makeBackup, maxBackupBytes, newBackupLessons, readBackup } from '../src/backup.ts';
 
 const lesson = {
   ...newLesson('2026-11-22', '2026-04'),
@@ -22,4 +22,16 @@ test('o backup rejeita versões desconhecidas e dados duplicados ou inválidos',
 test('a importação conserva a lição local quando encontra o mesmo ID', () => {
   const another = { ...lesson, id: 'aula-2' };
   assert.deepEqual(newBackupLessons([lesson], [{ ...lesson, title: 'Outra versão' }, another]), [another]);
+});
+
+test('importa texto em UTF-8 preservando os caracteres da lição', () => {
+  const accentedLesson = { ...lesson, title: 'Lição sobre comunhão — João' };
+  const encoded = new TextEncoder().encode(makeBackup([accentedLesson]));
+  assert.deepEqual(decodeBackup(encoded.buffer), [accentedLesson]);
+});
+
+test('valida o tamanho em bytes, sem confundir caracteres com bytes', () => {
+  const raw = makeBackup([{ ...lesson, outline: 'á'.repeat(maxBackupBytes / 2) }]);
+  assert.ok(raw.length < maxBackupBytes);
+  assert.throws(() => readBackup(raw), /limite/);
 });

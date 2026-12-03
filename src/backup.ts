@@ -8,6 +8,10 @@ export function makeBackup(lessons: Lesson[]): string {
 }
 
 export function readBackup(raw: string): Lesson[] {
+  // Reject oversized strings before allocating a UTF-8 copy when possible.
+  if (raw.length > maxBackupBytes || new TextEncoder().encode(raw).byteLength > maxBackupBytes) {
+    throw new Error('O backup excede o limite de 5 MiB.');
+  }
   const backup: unknown = JSON.parse(raw);
   if (!backup || typeof backup !== 'object'
       || !('format' in backup) || backup.format !== 'ebd-jovens-planner'
@@ -18,6 +22,12 @@ export function readBackup(raw: string): Lesson[] {
   const lessons = parseStoredLessons(JSON.stringify(backup.lessons));
   if (lessons.some(lesson => validLesson(lesson))) throw new Error('O backup contém lições inválidas.');
   return lessons;
+}
+
+/** Decode without silently replacing bytes in the lesson text. */
+export function decodeBackup(bytes: ArrayBuffer): Lesson[] {
+  if (bytes.byteLength > maxBackupBytes) throw new Error('O backup excede o limite de 5 MiB.');
+  return readBackup(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 }
 
 export function newBackupLessons(current: Lesson[], incoming: Lesson[]): Lesson[] {
