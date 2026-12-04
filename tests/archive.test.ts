@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ArchiveError, listArchivedLessons, readArchivedLesson, saveArchivedLesson } from '../src/archive.ts';
+import { ArchiveError, getArchivedLesson, listArchivedLessons, readArchivedLesson, saveArchivedLesson } from '../src/archive.ts';
 import { newLesson } from '../src/lesson.ts';
 
 const token = 't'.repeat(64);
@@ -52,4 +52,23 @@ test('token ausente e respostas inválidas não entram nos dados locais', async 
   await assert.rejects(listArchivedLessons('', '2026-04'));
   assert.equal(fetcher.mock.callCount(), 0);
   await assert.rejects(listArchivedLessons(token, '2026-04'));
+});
+
+
+test('a consulta pelo ID valida a lição retornada', async context => {
+  context.mock.method(globalThis, 'fetch', async (url: string, options: RequestInit) => {
+    assert.equal(url, '/archive-api/lessons/' + lesson.id);
+    assert.equal(options.method, 'GET');
+    return Response.json({ data: { ...record, lesson: { ...lesson, id: 'outro' } } });
+  });
+  await assert.rejects(getArchivedLesson(token, lesson.id), /outra lição/);
+});
+
+test('só um 404 na consulta permite tratar a lição como nova', async context => {
+  let status = 404;
+  context.mock.method(globalThis, 'fetch', async () => Response.json({}, { status }));
+  assert.equal(await getArchivedLesson(token, lesson.id), null);
+  status = 503;
+  await assert.rejects(getArchivedLesson(token, lesson.id),
+    (reason: unknown) => reason instanceof ArchiveError && reason.status === 503);
 });

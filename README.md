@@ -44,4 +44,4 @@ Mantido por [João Junior](https://github.com/juniordev830).
 
 ## Arquivo opcional com Laravel 13
 
-O painel “Arquivo no servidor” salva cópias das lições em uma API Laravel/Eloquent e PostgreSQL. O envio é manual e exige token; o modo local, os PDFs e os backups permanecem disponíveis. Atualizações no servidor exigem a revisão atual da lição para evitar sobrescritas. Consulte [instalação, API, banco e testes](laravel/README.md) e a [arquitetura](ARQUITETURA.md).
+O painel “Arquivo no servidor” salva cópias das lições em uma API Laravel/Eloquent e PostgreSQL. O envio é manual e exige token; o modo local, os PDFs e os backups permanecem disponíveis. A lição é consultada pelo ID, mesmo quando está em outra página. Se já existir no servidor, o painel mostra a versão e pede confirmação antes de substituí-la. Uma alteração no servidor após a consulta exige nova confirmação. Consulte [instalação, API, banco e testes](laravel/README.md) e a [arquitetura](ARQUITETURA.md).
