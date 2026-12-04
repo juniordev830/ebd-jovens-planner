@@ -29,7 +29,7 @@ async function request(token: string, path: string, method = 'GET', body?: unkno
     });
     if (!response.ok) {
       const messages: Record<number, string> = {
-        401: 'Token de acesso inválido.', 409: 'A lição mudou no servidor. Atualize a lista antes de salvar novamente.',
+        401: 'Token de acesso inválido.', 409: 'A lição mudou no servidor. Consulte a versão atual antes de confirmar novamente.',
         422: 'Confira os campos da lição.', 429: 'Limite de consultas atingido. Aguarde um minuto.',
         503: 'O arquivo ainda não foi configurado no servidor.',
       };
@@ -46,6 +46,21 @@ export async function listArchivedLessons(token: string, quarter: string, page =
   if (!Array.isArray(result.data) || !result.meta || !Number.isInteger(result.meta.current_page)
       || !Number.isInteger(result.meta.last_page) || !Number.isInteger(result.meta.total)) throw new Error('Resposta inválida do arquivo.');
   return { data: result.data.map(readArchivedLesson), meta: result.meta };
+}
+
+export async function getArchivedLesson(token: string, id: string): Promise<ArchivedLesson | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new Error('Identificador de lição inválido.');
+  let raw: unknown;
+  try {
+    raw = await request(token, '/lessons/' + encodeURIComponent(id));
+  } catch (reason) {
+    if (reason instanceof ArchiveError && reason.status === 404) return null;
+    throw reason;
+  }
+  if (!raw || typeof raw !== 'object' || !('data' in raw)) throw new Error('Resposta inválida do arquivo.');
+  const record = readArchivedLesson(raw.data);
+  if (record.lesson.id !== id) throw new Error('O servidor retornou outra lição.');
+  return record;
 }
 
 export async function saveArchivedLesson(token: string, lesson: Lesson, revision: number): Promise<ArchivedLesson> {

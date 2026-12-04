@@ -28,3 +28,49 @@ test('arquiva, importa e mantém o token fora do armazenamento persistente', asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('confirma a versão de uma lição fora da primeira página sem sobrescrever alteração posterior', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Título', { exact: true }).fill('Lição fora da página');
+  await page.getByLabel('Tema', { exact: true }).fill('Unidade');
+  await page.getByLabel('Objetivos pedagógicos').fill('Ler e discutir.');
+  await page.getByLabel('Referências bíblicas').fill('João 15:1–8');
+  await page.getByRole('button', { name: 'Salvar lição', exact: true }).click();
+  const lesson = await page.evaluate(() => JSON.parse(localStorage.getItem('ebd-v1'))[0]);
+  let revision = 4;
+  const writes = [];
+  await page.route('**/archive-api/lessons**', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.pathname === '/archive-api/lessons') {
+      return route.fulfill({ json: { data: [], meta: { current_page: 1, last_page: 2, total: 21 } } });
+    }
+    expect(url.pathname).toBe('/archive-api/lessons/' + lesson.id);
+    if (request.method() === 'GET') {
+      return route.fulfill({ json: { data: { lesson, revision, updatedAt: '2026-11-28T15:00:00Z' } } });
+    }
+    expect(request.method()).toBe('PUT');
+    const body = request.postDataJSON();
+    writes.push(body.revision);
+    if (body.revision !== revision) return route.fulfill({ status: 409, json: {} });
+    return route.fulfill({ json: { data: { lesson: body.lesson, revision: ++revision, updatedAt: '2026-11-28T15:00:00Z' } } });
+  });
+  await page.getByLabel('Token de acesso', { exact: true }).fill('t'.repeat(64));
+  await page.getByRole('button', { name: 'Consultar trimestre' }).click();
+  await page.getByLabel('Lição local para arquivar').selectOption(lesson.id);
+  const save = page.getByRole('button', { name: 'Salvar cópia no servidor', exact: true });
+  const confirm = page.getByRole('button', { name: 'Confirmar substituição', exact: true });
+  await save.click();
+  await expect(page.getByText(/Substituir a versão 4/)).toBeVisible();
+  expect(writes).toEqual([]);
+  revision = 5;
+  await confirm.click();
+  await expect(page.getByRole('alert')).toContainText('A lição mudou no servidor');
+  expect(writes).toEqual([4]);
+  await expect(confirm).not.toBeVisible();
+  await save.click();
+  await expect(page.getByText(/Substituir a versão 5/)).toBeVisible();
+  await confirm.click();
+  await expect(page.getByText('Lição salva no arquivo do servidor.', { exact: true })).toBeVisible();
+  expect(writes).toEqual([4, 5]);
+});
