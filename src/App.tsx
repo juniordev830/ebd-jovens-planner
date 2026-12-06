@@ -67,8 +67,9 @@ export default function App() {
     }
   }
 
-  function downloadBackup() {
-    const file = new Blob([makeBackup(lessons)], { type: 'application/json' });
+  function downloadBackup(selectedLessons: Lesson[], selectedQuarter?: string) {
+    setBackupMessage('');
+    const file = new Blob([makeBackup(selectedLessons)], { type: 'application/json' });
     if (file.size > maxBackupBytes) {
       setBackupError('O backup excede o limite de 5 MB.');
       return;
@@ -76,7 +77,7 @@ export default function App() {
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'backup-ebd-' + today + '.json';
+    link.download = 'backup-ebd-' + (selectedQuarter ? selectedQuarter + '-' : '') + today + '.json';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setBackupError('');
@@ -161,7 +162,9 @@ export default function App() {
       </section>
       <section className="panel stack">
         <h2>Backup das lições</h2>
-        <button type="button" onClick={downloadBackup} disabled={!lessons.length}>Baixar backup JSON</button>
+        <button type="button" onClick={() => downloadBackup(lessons)} disabled={!lessons.length}>Baixar backup JSON</button>
+        <button type="button" onClick={() => downloadBackup(summary.lessons, quarter)} disabled={!summary.lessons.length}>Baixar backup do trimestre</button>
+        <p className="muted">Trimestre do backup parcial: {quarterLabel(quarter)}.</p>
         <label>Arquivo de backup<input type="file" accept=".json,application/json" disabled={readingBackup} onChange={selectBackup} /></label>
         {pendingBackup && <>
           <p role="status">{newBackupLessons(lessons, pendingBackup).length} lição(ões) nova(s). As lições existentes são mantidas.</p>
