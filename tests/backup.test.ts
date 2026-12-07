@@ -35,3 +35,20 @@ test('valida o tamanho em bytes, sem confundir caracteres com bytes', () => {
   assert.ok(raw.length < maxBackupBytes);
   assert.throws(() => readBackup(raw), /limite/);
 });
+
+test('rejeita UTF-8 malformado dentro de JSON ainda legível com substituição', () => {
+  const raw = Buffer.from(makeBackup([{ ...lesson, title: 'UTF8_MARKER' }]), 'utf8');
+  const index = raw.indexOf('UTF8_MARKER');
+  assert.notEqual(index, -1);
+  raw[index] = 0xc3;
+  assert.doesNotThrow(() => JSON.parse(new TextDecoder().decode(raw)));
+  assert.throws(() => decodeBackup(Uint8Array.from(raw).buffer), TypeError);
+});
+
+test('aceita exatamente 5 MiB em bytes e rejeita um único byte extra', () => {
+  const base = new TextEncoder().encode(makeBackup([lesson]));
+  const input = new Uint8Array(maxBackupBytes + 1).fill(32);
+  input.set(base);
+  assert.deepEqual(decodeBackup(input.buffer.slice(0, maxBackupBytes)), [lesson]);
+  assert.throws(() => decodeBackup(input.buffer), /limite/);
+});
