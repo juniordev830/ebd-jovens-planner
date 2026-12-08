@@ -11,10 +11,13 @@ const thisQuarter = now.getFullYear() + '-0' + (Math.floor(now.getMonth() / 3) +
 const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(value => String(value).padStart(2, '0')).join('-');
 const quarterLabel = (code: string) => Number(code.slice(5)) + 'º trimestre de ' + code.slice(0, 4);
 
+type LessonStatusFilter = 'all' | 'planned' | 'taught';
+
 export default function App() {
   const [lessons, setLessons, storageError, storageBlocked, restoreStorage] =
     useLocalState<Lesson[]>('ebd-v1', [], parseStoredLessons);
   const [quarter, setQuarter] = useState(thisQuarter);
+  const [lessonStatus, setLessonStatus] = useState<LessonStatusFilter>('all');
   const [draft, setDraft] = useState(() => newLesson(today, thisQuarter));
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -25,6 +28,11 @@ export default function App() {
   const [backupMessage, setBackupMessage] = useState('');
   const [readingBackup, setReadingBackup] = useState(false);
   const summary = quarterSummary(lessons, quarter);
+  const visibleLessons = lessonStatus === 'all' ? summary.lessons
+    : summary.lessons.filter(lesson => lesson.taught === (lessonStatus === 'taught'));
+  const listMessage = !summary.lessons.length ? 'Cadastre a primeira lição para iniciar o planejamento.'
+    : !visibleLessons.length ? 'Nenhuma lição corresponde ao filtro.'
+    : visibleLessons.length === 1 ? '1 lição nesta lista.' : visibleLessons.length + ' lições nesta lista.';
   const remaining = draft.duration - timeUsed(draft);
 
   function change<K extends keyof Lesson>(key: K, value: Lesson[K]) {
@@ -179,8 +187,16 @@ export default function App() {
       </section>
       <section className="panel stack" id="licoes" tabIndex={-1}>
         <h2>Lições do trimestre</h2>
-        {!summary.lessons.length && <p className="muted">Cadastre a primeira lição para iniciar o planejamento.</p>}
-        <ul className="list">{summary.lessons.map(lesson => <li className="subtle stack" key={lesson.id}>
+        <label>Filtrar situação das lições<select value={lessonStatus} onChange={e => {
+          setLessonStatus(e.target.value as LessonStatusFilter);
+          setRemoveId('');
+        }}>
+          <option value="all">Todas</option>
+          <option value="planned">Planejadas</option>
+          <option value="taught">Ministradas</option>
+        </select></label>
+        <p className="muted" role="status">{listMessage}</p>
+        <ul className="list">{visibleLessons.map(lesson => <li className="subtle stack" key={lesson.id}>
           <div><strong>{lesson.title}</strong><p className="muted">{lesson.date.split('-').reverse().join('/')} · {lesson.taught ? 'Ministrada' : 'Planejada'}</p></div>
           <div className="row">
             <button onClick={() => edit(lesson)}>Editar</button>
