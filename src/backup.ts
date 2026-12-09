@@ -30,7 +30,25 @@ export function decodeBackup(bytes: ArrayBuffer): Lesson[] {
   return readBackup(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
 }
 
+const lessonFields = [
+  'id', 'title', 'theme', 'quarter', 'date', 'duration', 'objectives', 'references',
+  'questions', 'opening', 'development', 'discussion', 'closing', 'outline', 'taught',
+] as const satisfies readonly (keyof Lesson)[];
+
+export function planBackupImport(current: Lesson[], incoming: Lesson[]) {
+  const existing = new Map(current.map(lesson => [lesson.id, lesson]));
+  const additions: Lesson[] = [];
+  let identical = 0;
+  let conflicts = 0;
+  for (const lesson of incoming) {
+    const local = existing.get(lesson.id);
+    if (!local) additions.push(lesson);
+    else if (lessonFields.every(field => local[field] === lesson[field])) identical++;
+    else conflicts++;
+  }
+  return { additions, identical, conflicts };
+}
+
 export function newBackupLessons(current: Lesson[], incoming: Lesson[]): Lesson[] {
-  const existingIds = new Set(current.map(lesson => lesson.id));
-  return incoming.filter(lesson => !existingIds.has(lesson.id));
+  return planBackupImport(current, incoming).additions;
 }

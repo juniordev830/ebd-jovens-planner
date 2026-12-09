@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newLesson } from '../src/lesson.ts';
-import { decodeBackup, makeBackup, maxBackupBytes, newBackupLessons, readBackup } from '../src/backup.ts';
+import { decodeBackup, makeBackup, maxBackupBytes, newBackupLessons, planBackupImport, readBackup } from '../src/backup.ts';
 
 const lesson = {
   ...newLesson('2026-11-22', '2026-04'),
@@ -51,4 +51,17 @@ test('aceita exatamente 5 MiB em bytes e rejeita um único byte extra', () => {
   input.set(base);
   assert.deepEqual(decodeBackup(input.buffer.slice(0, maxBackupBytes)), [lesson]);
   assert.throws(() => decodeBackup(input.buffer), /limite/);
+});
+
+test('distingue novos IDs, cópias idênticas e conflito sem comparar a ordem JSON', () => {
+  const other = { ...lesson, id: 'outra-inventada', title: 'Lição fictícia local' };
+  const current = [lesson, other];
+  const same = Object.fromEntries(Object.entries(lesson).reverse());
+  const divergent = { ...other, taught: !other.taught };
+  const addition = { ...other, id: 'nova-inventada' };
+  const incoming = [{ ...same, campoDesconhecido: 'ignorar' }, divergent, addition];
+  assert.deepEqual(planBackupImport(current, incoming), {
+    additions: [addition], identical: 1, conflicts: 1,
+  });
+  assert.deepEqual(newBackupLessons(current, incoming), [addition]);
 });
