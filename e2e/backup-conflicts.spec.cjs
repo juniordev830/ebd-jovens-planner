@@ -83,7 +83,10 @@ test('restaura armazenamento ilegível apenas quando há lição a importar', as
 
   await input.setInputFiles(file([local]));
   await expect(page.getByText(/Importar substitui os dados locais/)).toBeVisible();
+  await expect(page.getByText('As lições locais existentes serão mantidas.')).toHaveCount(0);
   await page.getByRole('button', { name: 'Importar lições' }).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ebd-v1'))))
     .toEqual([local]);
+  await expect(page.getByText(/Os dados ilegíveis foram substituídos pelas lições do backup/)).toBeVisible();
+  await expect(page.getByText(/As lições locais foram mantidas/)).toHaveCount(0);
 });

@@ -128,7 +128,9 @@ export default function App() {
     setPendingBackup(null);
     setBackupMessage(
       `Adicionadas: ${additions.length} · Idênticas: ${identical} · Em conflito: ${conflicts}. ` +
-      (additions.length ? 'As lições locais foram mantidas.' : 'Nenhuma gravação foi feita.')
+      (!additions.length ? 'Nenhuma gravação foi feita.'
+        : storageBlocked ? 'Os dados ilegíveis foram substituídos pelas lições do backup nesta sessão.'
+          : 'As lições locais foram mantidas.')
     );
   }
 
@@ -185,7 +187,7 @@ export default function App() {
         <label>Arquivo de backup<input type="file" accept=".json,application/json" disabled={readingBackup} onChange={selectBackup} /></label>
         {pendingBackup && backupPreview && <>
           <p role="status">Novas: {backupPreview.additions.length} · Idênticas: {backupPreview.identical} · Em conflito: {backupPreview.conflicts}.</p>
-          <p>As lições locais existentes serão mantidas.</p>
+          {!storageBlocked && <p>As lições locais existentes serão mantidas.</p>}
           {!backupPreview.additions.length && <p>Nada será gravado.</p>}
           {storageBlocked && backupPreview.additions.length > 0 && <p>Importar substitui os dados locais que o navegador não conseguiu abrir.</p>}
           <div className="row">
