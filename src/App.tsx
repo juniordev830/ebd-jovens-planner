@@ -3,7 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { newLesson, parseStoredLessons, quarterSummary, stages, timeUsed, validLesson } from './lesson.ts';
 import type { Lesson } from './lesson.ts';
 import { useLocalState } from './storage.ts';
-import { decodeBackup, makeBackup, maxBackupBytes, newBackupLessons } from './backup.ts';
+import { decodeBackup, makeBackup, maxBackupBytes, newBackupLessons, planBackupImport } from './backup.ts';
 import ArchivePanel from './ArchivePanel.tsx';
 
 const now = new Date();
@@ -28,6 +28,7 @@ export default function App() {
   const [backupMessage, setBackupMessage] = useState('');
   const [readingBackup, setReadingBackup] = useState(false);
   const summary = quarterSummary(lessons, quarter);
+  const backupPreview = pendingBackup === null ? null : planBackupImport(lessons, pendingBackup);
   const visibleLessons = lessonStatus === 'all' ? summary.lessons
     : summary.lessons.filter(lesson => lesson.taught === (lessonStatus === 'taught'));
   const listMessage = !summary.lessons.length ? 'Cadastre a primeira lição para iniciar o planejamento.'
@@ -114,13 +115,23 @@ export default function App() {
   }
 
   function confirmBackup() {
-    if (!pendingBackup || (storageBlocked && !pendingBackup.length)) return;
-    const additions = newBackupLessons(lessons, pendingBackup);
-    setLessons(current => [...current, ...newBackupLessons(current, pendingBackup)]);
-    if (storageBlocked) restoreStorage();
-    if (additions.length) setQuarter(additions[0].quarter);
+    if (!pendingBackup || !backupPreview || (storageBlocked && !pendingBackup.length)) return;
+    const { additions, identical, conflicts } = backupPreview;
+    if (additions.length) {
+      setLessons(current => {
+        const fresh = newBackupLessons(current, pendingBackup);
+        return fresh.length ? [...current, ...fresh] : current;
+      });
+      if (storageBlocked) restoreStorage();
+      setQuarter(additions[0].quarter);
+    }
     setPendingBackup(null);
-    setBackupMessage(additions.length + ' lição(ões) adicionada(s).');
+    setBackupMessage(
+      `Adicionadas: ${additions.length} · Idênticas: ${identical} · Em conflito: ${conflicts}. ` +
+      (!additions.length ? 'Nenhuma gravação foi feita.'
+        : storageBlocked ? 'Os dados ilegíveis foram substituídos pelas lições do backup nesta sessão.'
+          : 'As lições locais foram mantidas.')
+    );
   }
 
   return <div className="split">
@@ -174,9 +185,11 @@ export default function App() {
         <button type="button" onClick={() => downloadBackup(summary.lessons, quarter)} disabled={!summary.lessons.length}>Baixar backup do trimestre</button>
         <p className="muted">Trimestre do backup parcial: {quarterLabel(quarter)}.</p>
         <label>Arquivo de backup<input type="file" accept=".json,application/json" disabled={readingBackup} onChange={selectBackup} /></label>
-        {pendingBackup && <>
-          <p role="status">{newBackupLessons(lessons, pendingBackup).length} lição(ões) nova(s). As lições existentes são mantidas.</p>
-          {storageBlocked && <p>Importar substitui os dados locais que o navegador não conseguiu abrir.</p>}
+        {pendingBackup && backupPreview && <>
+          <p role="status">Novas: {backupPreview.additions.length} · Idênticas: {backupPreview.identical} · Em conflito: {backupPreview.conflicts}.</p>
+          {!storageBlocked && <p>As lições locais existentes serão mantidas.</p>}
+          {!backupPreview.additions.length && <p>Nada será gravado.</p>}
+          {storageBlocked && backupPreview.additions.length > 0 && <p>Importar substitui os dados locais que o navegador não conseguiu abrir.</p>}
           <div className="row">
             <button type="button" onClick={confirmBackup} disabled={storageBlocked && !pendingBackup.length}>Importar lições</button>
             <button type="button" onClick={() => setPendingBackup(null)}>Cancelar</button>
