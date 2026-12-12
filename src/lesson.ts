@@ -69,6 +69,20 @@ export function quarterSummary(lessons: Lesson[], quarter: string) {
   };
 }
 
+export type LessonStatusFilter = 'all' | 'planned' | 'taught';
+
+function searchKey(value: string): string {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
+}
+
+export function filterLessonList(lessons: Lesson[], query: string, status: LessonStatusFilter): Lesson[] {
+  const term = searchKey(query);
+  return lessons.filter(lesson =>
+    (status === 'all' || lesson.taught === (status === 'taught'))
+    && (!term || [lesson.title, lesson.theme, lesson.references].some(field => searchKey(field).includes(term))),
+  );
+}
+
 export function printSections(lesson: Lesson): [string, string][] {
   return [
     ['Tema', lesson.theme], ['Data e trimestre', lesson.date + ' · ' + lesson.quarter],

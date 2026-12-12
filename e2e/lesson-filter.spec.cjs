@@ -22,6 +22,7 @@ test('filtra a lista sem mudar totais, backup ou lições locais', async ({ page
   const list = page.locator('#licoes');
   const titles = list.locator('li strong');
   const status = list.getByLabel('Filtrar situação das lições');
+  const search = list.getByRole('searchbox', { name: 'Buscar lições por título, tema ou referência' });
   const totals = page.locator('#acompanhamento .stat strong');
   await quarter.selectOption('2040-01');
   await expect(titles).toHaveText([planned.title, taught.title]);
@@ -31,11 +32,17 @@ test('filtra a lista sem mudar totais, backup ou lições locais', async ({ page
   await status.selectOption('planned');
   await expect(titles).toHaveText([planned.title]);
   await expect(totals).toHaveText(['2', '1', '120']);
+  await search.fill('ministrada');
+  await expect(titles).toHaveCount(0);
+  await search.fill('FICTICIA PLANEJADA');
+  await expect(titles).toHaveText([planned.title]);
+  await expect(totals).toHaveText(['2', '1', '120']);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Baixar backup do trimestre' }).click();
   const downloaded = JSON.parse(await readFile(await (await download).path(), 'utf8'));
   expect(downloaded.lessons.map(lesson => lesson.id)).toEqual([planned.id, taught.id]);
 
+  await search.fill('');
   await quarter.selectOption('2040-02');
   await expect(status).toHaveValue('planned');
   await expect(titles).toHaveCount(0);

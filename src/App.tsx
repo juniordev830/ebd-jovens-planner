@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { newLesson, parseStoredLessons, quarterSummary, stages, timeUsed, validLesson } from './lesson.ts';
-import type { Lesson } from './lesson.ts';
+import { filterLessonList, newLesson, parseStoredLessons, quarterSummary, stages, timeUsed, validLesson } from './lesson.ts';
+import type { Lesson, LessonStatusFilter } from './lesson.ts';
 import { useLocalState } from './storage.ts';
 import { decodeBackup, makeBackup, maxBackupBytes, newBackupLessons, planBackupImport } from './backup.ts';
 import ArchivePanel from './ArchivePanel.tsx';
@@ -11,12 +11,11 @@ const thisQuarter = now.getFullYear() + '-0' + (Math.floor(now.getMonth() / 3) +
 const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(value => String(value).padStart(2, '0')).join('-');
 const quarterLabel = (code: string) => Number(code.slice(5)) + 'º trimestre de ' + code.slice(0, 4);
 
-type LessonStatusFilter = 'all' | 'planned' | 'taught';
-
 export default function App() {
   const [lessons, setLessons, storageError, storageBlocked, restoreStorage] =
     useLocalState<Lesson[]>('ebd-v1', [], parseStoredLessons);
   const [quarter, setQuarter] = useState(thisQuarter);
+  const [lessonQuery, setLessonQuery] = useState('');
   const [lessonStatus, setLessonStatus] = useState<LessonStatusFilter>('all');
   const [draft, setDraft] = useState(() => newLesson(today, thisQuarter));
   const [message, setMessage] = useState('');
@@ -29,8 +28,7 @@ export default function App() {
   const [readingBackup, setReadingBackup] = useState(false);
   const summary = quarterSummary(lessons, quarter);
   const backupPreview = pendingBackup === null ? null : planBackupImport(lessons, pendingBackup);
-  const visibleLessons = lessonStatus === 'all' ? summary.lessons
-    : summary.lessons.filter(lesson => lesson.taught === (lessonStatus === 'taught'));
+  const visibleLessons = filterLessonList(summary.lessons, lessonQuery, lessonStatus);
   const listMessage = !summary.lessons.length ? 'Cadastre a primeira lição para iniciar o planejamento.'
     : !visibleLessons.length ? 'Nenhuma lição corresponde ao filtro.'
     : visibleLessons.length === 1 ? '1 lição nesta lista.' : visibleLessons.length + ' lições nesta lista.';
@@ -200,6 +198,11 @@ export default function App() {
       </section>
       <section className="panel stack" id="licoes" tabIndex={-1}>
         <h2>Lições do trimestre</h2>
+        <label>Buscar lições por título, tema ou referência<input type="search" value={lessonQuery}
+          onChange={e => {
+            setLessonQuery(e.target.value);
+            setRemoveId('');
+          }} /></label>
         <label>Filtrar situação das lições<select value={lessonStatus} onChange={e => {
           setLessonStatus(e.target.value as LessonStatusFilter);
           setRemoveId('');
