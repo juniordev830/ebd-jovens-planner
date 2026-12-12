@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newLesson, parseStoredLessons, printSections, quarterSummary, timeUsed, validLesson } from '../src/lesson.ts';
+import { filterLessonList, newLesson, parseStoredLessons, printSections, quarterSummary, timeUsed, validLesson } from '../src/lesson.ts';
 
 const sample = { ...newLesson('2026-11-22', '2026-04'), title: 'Unidade', theme: 'Igreja', objectives: 'Ler e discutir', references: 'Efésios 4:1–6' };
 test('aceita uma aula completa com agenda equilibrada', () => {
@@ -39,4 +39,17 @@ test('leitura local preserva lições válidas e rejeita estruturas corrompidas'
   for (const value of [null, {}, [null], [{ ...saved, date: null }], [saved, saved]]) {
     assert.throws(() => parseStoredLessons(JSON.stringify(value)), /Formato inválido/);
   }
+});
+
+test('busca título, tema e referência sem acentos e combina com situação', () => {
+  const grace = { ...sample, id: 'a', title: 'Comunhão', theme: 'Graça', taught: true };
+  const study = { ...sample, id: 'b', title: 'Introdução', theme: 'Graça', references: 'João 15:1' };
+  const lessons = [grace, study];
+  assert.deepEqual(filterLessonList(lessons, '  COMUNHAO ', 'all'), [grace]);
+  assert.deepEqual(filterLessonList(lessons, 'joao 15:1', 'all'), [study]);
+  assert.deepEqual(filterLessonList(lessons, 'gRaCa', 'planned'), [study]);
+  assert.deepEqual(filterLessonList(lessons, 'graca', 'taught'), [grace]);
+  assert.deepEqual(filterLessonList(lessons, '   ', 'all'), lessons);
+  assert.deepEqual(filterLessonList(lessons, 'inexistente', 'all'), []);
+  assert.deepEqual(lessons, [grace, study]);
 });
