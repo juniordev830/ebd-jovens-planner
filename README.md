@@ -24,7 +24,7 @@ npm run build
 
 Cadastre uma lição com data, objetivos e referências, distribua o tempo e baixe o PDF.
 
-Em **Lições do trimestre**, filtre as planejadas ou ministradas. O filtro só muda a lista; o acompanhamento e o backup continuam considerando todo o trimestre.
+Em **Lições do trimestre**, busque por título, tema ou referência bíblica, sem distinguir acentos ou maiúsculas, e combine a busca com o filtro de planejadas ou ministradas. Os filtros só mudam a lista; o acompanhamento e o backup continuam considerando todo o trimestre.
 
 Em **Backup das lições**, baixe um JSON com todos os trimestres ou use **Baixar backup do trimestre** para exportar só o trimestre selecionado em **Acompanhamento**. Em outro navegador, selecione o arquivo, confira quantas lições serão adicionadas e clique em **Importar lições**. A importação preserva as lições com IDs que já existem. A prévia e a confirmação distinguem lições novas, idênticas e em conflito (mesmo ID com conteúdo diferente). As lições locais são mantidas e não há gravação se nenhuma lição for nova. Use um backup JSON em UTF-8 válido de até 5 MiB (5.242.880 bytes); arquivos inválidos são rejeitados antes de salvar qualquer lição.
 
