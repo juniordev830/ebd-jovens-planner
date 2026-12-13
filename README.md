@@ -23,6 +23,9 @@ npm run build
 ## Exemplo de uso
 
 Cadastre uma lição com data, objetivos e referências, distribua o tempo e baixe o PDF.
+Em **Lições do trimestre**, use a data inicial, a final ou ambas para recortar a
+lista. Os limites incluem o próprio dia e podem ser combinados com a busca e
+a situação. O filtro não altera os totais do trimestre nem seu backup.
 
 Em **Lições do trimestre**, busque por título, tema ou referência bíblica, sem distinguir acentos ou maiúsculas, e combine a busca com o filtro de planejadas ou ministradas. Os filtros só mudam a lista; o acompanhamento e o backup continuam considerando todo o trimestre.
 

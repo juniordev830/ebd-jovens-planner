@@ -17,6 +17,8 @@ export default function App() {
   const [quarter, setQuarter] = useState(thisQuarter);
   const [lessonQuery, setLessonQuery] = useState('');
   const [lessonStatus, setLessonStatus] = useState<LessonStatusFilter>('all');
+  const [lessonFrom, setLessonFrom] = useState('');
+  const [lessonTo, setLessonTo] = useState('');
   const [draft, setDraft] = useState(() => newLesson(today, thisQuarter));
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -28,8 +30,10 @@ export default function App() {
   const [readingBackup, setReadingBackup] = useState(false);
   const summary = quarterSummary(lessons, quarter);
   const backupPreview = pendingBackup === null ? null : planBackupImport(lessons, pendingBackup);
-  const visibleLessons = filterLessonList(summary.lessons, lessonQuery, lessonStatus);
-  const listMessage = !summary.lessons.length ? 'Cadastre a primeira lição para iniciar o planejamento.'
+  const invalidLessonPeriod = Boolean(lessonFrom && lessonTo && lessonFrom > lessonTo);
+  const visibleLessons = filterLessonList(summary.lessons, lessonQuery, lessonStatus, { from: lessonFrom, to: lessonTo });
+  const listMessage = invalidLessonPeriod ? 'A data inicial não pode ser posterior à final.'
+    : !summary.lessons.length ? 'Cadastre a primeira lição para iniciar o planejamento.'
     : !visibleLessons.length ? 'Nenhuma lição corresponde ao filtro.'
     : visibleLessons.length === 1 ? '1 lição nesta lista.' : visibleLessons.length + ' lições nesta lista.';
   const remaining = draft.duration - timeUsed(draft);
@@ -211,7 +215,17 @@ export default function App() {
           <option value="planned">Planejadas</option>
           <option value="taught">Ministradas</option>
         </select></label>
-        <p className="muted" role="status">{listMessage}</p>
+        <div className="two collapse">
+          <label>Data inicial das lições<input type="date" value={lessonFrom} onChange={e => {
+            setLessonFrom(e.target.value);
+            setRemoveId('');
+          }} /></label>
+          <label>Data final das lições<input type="date" value={lessonTo} onChange={e => {
+            setLessonTo(e.target.value);
+            setRemoveId('');
+          }} /></label>
+        </div>
+        <p className={invalidLessonPeriod ? 'error' : 'muted'} role="status">{listMessage}</p>
         <ul className="list">{visibleLessons.map(lesson => <li className="subtle stack" key={lesson.id}>
           <div><strong>{lesson.title}</strong><p className="muted">{lesson.date.split('-').reverse().join('/')} · {lesson.taught ? 'Ministrada' : 'Planejada'}</p></div>
           <div className="row">

@@ -75,10 +75,17 @@ function searchKey(value: string): string {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
 }
 
-export function filterLessonList(lessons: Lesson[], query: string, status: LessonStatusFilter): Lesson[] {
+export function filterLessonList(
+  lessons: Lesson[],
+  query: string,
+  status: LessonStatusFilter,
+  { from = '', to = '' }: { from?: string; to?: string } = {},
+): Lesson[] {
   const term = searchKey(query);
   return lessons.filter(lesson =>
     (status === 'all' || lesson.taught === (status === 'taught'))
+    && (!from || lesson.date >= from)
+    && (!to || lesson.date <= to)
     && (!term || [lesson.title, lesson.theme, lesson.references].some(field => searchKey(field).includes(term))),
   );
 }
