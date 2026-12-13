@@ -41,6 +41,10 @@ A interface usa React e TypeScript, com Vite para desenvolvimento e build. A ló
 
 As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do código está em [LICENSE](LICENSE). O fluxo em `.github/workflows/ci.yml` executa testes e build em pushes e pull requests.
 
+Se outra aba alterar o armazenamento antes de você salvar, o planejador preserva
+a versão gravada. A aba desatualizada exibe um aviso e mantém as próprias
+alterações apenas nesta sessão. Baixe um backup dessa aba antes de recarregar.
+
 ## Código e roteiro de estudo
 
 Como testar que um planejamento acima do tempo disponível é identificado antes da exportação? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
