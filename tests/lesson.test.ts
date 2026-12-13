@@ -53,3 +53,19 @@ test('busca título, tema e referência sem acentos e combina com situação', (
   assert.deepEqual(filterLessonList(lessons, 'inexistente', 'all'), []);
   assert.deepEqual(lessons, [grace, study]);
 });
+
+test('recorta datas de forma inclusiva sem perder a busca nem o estado', () => {
+  const early = { ...sample, date: '2026-11-01', id: 'anterior' };
+  const start = { ...sample, date: '2026-11-08', id: 'início' };
+  const end = { ...sample, date: '2026-11-15', id: 'fim' };
+  const late = { ...sample, date: '2026-11-29', id: 'posterior', taught: true };
+  const lessons = [early, start, end, late];
+  assert.deepEqual(filterLessonList(lessons, 'efesios', 'planned', {
+    from: start.date, to: end.date,
+  }), [start, end]);
+  assert.deepEqual(filterLessonList(lessons, '', 'all', { from: end.date }), [end, late]);
+  assert.deepEqual(filterLessonList(lessons, '', 'all', { to: start.date }), [early, start]);
+  assert.deepEqual(filterLessonList(lessons, '', 'all', { from: end.date, to: end.date }), [end]);
+  assert.deepEqual(filterLessonList(lessons, '', 'all', { from: end.date, to: start.date }), []);
+  assert.deepEqual(lessons, [early, start, end, late]);
+});

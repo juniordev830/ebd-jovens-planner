@@ -55,3 +55,45 @@ test('filtra a lista sem mudar totais, backup ou lições locais', async ({ page
   await expect(titles).toHaveText([planned.title, taught.title]);
   expect(await page.evaluate(() => localStorage.getItem('ebd-v1'))).toBe(original);
 });
+
+test('filtra por data inclusiva sem alterar os totais nem o armazenamento', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL).origin;
+  await page.route('**/*', route => new URL(route.request().url()).origin === origin
+    ? route.continue() : route.abort());
+  const sample = (id, date, taught) => ({
+    id, title: 'Aula fictícia ' + id, theme: 'Tema inventado',
+    quarter: '2040-01', date, duration: 60,
+    objectives: 'Objetivo fictício', references: 'Referência fictícia',
+    questions: '', opening: 10, development: 25, discussion: 20, closing: 5,
+    outline: '', taught,
+  });
+  const before = sample('anterior', '2040-01-04', false);
+  const start = sample('início', '2040-01-11', false);
+  const end = sample('fim', '2040-01-18', true);
+  const after = sample('posterior', '2040-01-19', false);
+  const original = JSON.stringify([before, start, end, after], null, 2);
+  await page.addInitScript(value => localStorage.setItem('ebd-v1', value), original);
+  await page.goto('/');
+
+  await page.getByLabel('Filtrar trimestre').selectOption('2040-01');
+  const list = page.locator('#licoes');
+  const titles = list.locator('li strong');
+  const from = list.getByLabel('Data inicial das lições');
+  const to = list.getByLabel('Data final das lições');
+  await from.fill(start.date);
+  await to.fill(end.date);
+  await expect(titles).toHaveText([start.title, end.title]);
+
+  await list.getByRole('searchbox').fill('ficticia');
+  await list.getByLabel('Filtrar situação das lições').selectOption('planned');
+  await expect(titles).toHaveText([start.title]);
+  await to.fill(before.date);
+  await expect(list.getByRole('status')).toHaveText('A data inicial não pode ser posterior à final.');
+  await expect(titles).toHaveCount(0);
+
+  await from.fill('');
+  await to.fill('');
+  await expect(titles).toHaveText([before.title, start.title, after.title]);
+  await expect(page.locator('#acompanhamento .stat strong')).toHaveText(['4', '1', '240']);
+  expect(await page.evaluate(() => localStorage.getItem('ebd-v1'))).toBe(original);
+});
