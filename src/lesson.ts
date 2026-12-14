@@ -75,18 +75,24 @@ function searchKey(value: string): string {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-BR').trim();
 }
 
+function matchesTerms(lesson: Lesson, terms: string[]): boolean {
+  if (!terms.length) return true;
+  const fields = [lesson.title, lesson.theme, lesson.references].map(searchKey);
+  return terms.every(term => fields.some(field => field.includes(term)));
+}
+
 export function filterLessonList(
   lessons: Lesson[],
   query: string,
   status: LessonStatusFilter,
   { from = '', to = '' }: { from?: string; to?: string } = {},
 ): Lesson[] {
-  const term = searchKey(query);
+  const terms = searchKey(query).split(/\s+/u).filter(Boolean);
   return lessons.filter(lesson =>
     (status === 'all' || lesson.taught === (status === 'taught'))
     && (!from || lesson.date >= from)
     && (!to || lesson.date <= to)
-    && (!term || [lesson.title, lesson.theme, lesson.references].some(field => searchKey(field).includes(term))),
+    && matchesTerms(lesson, terms),
   );
 }
 

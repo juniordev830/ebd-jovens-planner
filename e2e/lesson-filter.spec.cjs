@@ -36,6 +36,8 @@ test('filtra a lista sem mudar totais, backup ou lições locais', async ({ page
   await expect(titles).toHaveCount(0);
   await search.fill('FICTICIA PLANEJADA');
   await expect(titles).toHaveText([planned.title]);
+  await search.fill('FICTICIA inventado referência planejada');
+  await expect(titles).toHaveText([planned.title]);
   await expect(totals).toHaveText(['2', '1', '120']);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Baixar backup do trimestre' }).click();
