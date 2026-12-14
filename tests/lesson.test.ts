@@ -69,3 +69,10 @@ test('recorta datas de forma inclusiva sem perder a busca nem o estado', () => {
   assert.deepEqual(filterLessonList(lessons, '', 'all', { from: end.date, to: start.date }), []);
   assert.deepEqual(lessons, [early, start, end, late]);
 });
+
+test('combina todos os termos da busca entre título, tema e referência', () => {
+  const target = { ...sample, title: 'Comunhão', theme: 'Graça', references: 'João 15:1' };
+  const partial = { ...target, theme: 'Fé' };
+  assert.deepEqual(filterLessonList([target, partial], 'JOÃO\tgraca   comunhao', 'all'), [target]);
+  assert.deepEqual(filterLessonList([target, partial], 'graça inexistente', 'all'), []);
+});
