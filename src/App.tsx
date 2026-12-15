@@ -78,7 +78,7 @@ export default function App() {
     }
   }
 
-  function downloadBackup(selectedLessons: Lesson[], selectedQuarter?: string) {
+  function downloadBackup(selectedLessons: Lesson[], selectedQuarter?: string, filtered = false) {
     setBackupMessage('');
     const file = new Blob([makeBackup(selectedLessons)], { type: 'application/json' });
     if (file.size > maxBackupBytes) {
@@ -88,7 +88,7 @@ export default function App() {
     const url = URL.createObjectURL(file);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'backup-ebd-' + (selectedQuarter ? selectedQuarter + '-' : '') + today + '.json';
+    link.download = 'backup-ebd-' + (selectedQuarter ? selectedQuarter + '-' : '') + (filtered ? 'filtradas-' : '') + today + '.json';
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setBackupError('');
@@ -226,6 +226,7 @@ export default function App() {
           }} /></label>
         </div>
         <p className={invalidLessonPeriod ? 'error' : 'muted'} role="status">{listMessage}</p>
+        <button type="button" onClick={() => downloadBackup(visibleLessons, quarter, true)} disabled={!visibleLessons.length}>Baixar backup das lições exibidas</button>
         <ul className="list">{visibleLessons.map(lesson => <li className="subtle stack" key={lesson.id}>
           <div><strong>{lesson.title}</strong><p className="muted">{lesson.date.split('-').reverse().join('/')} · {lesson.taught ? 'Ministrada' : 'Planejada'}</p></div>
           <div className="row">
