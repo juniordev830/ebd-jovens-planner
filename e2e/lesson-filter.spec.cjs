@@ -34,6 +34,7 @@ test('filtra a lista sem mudar totais, backup ou lições locais', async ({ page
   await expect(totals).toHaveText(['2', '1', '120']);
   await search.fill('ministrada');
   await expect(titles).toHaveCount(0);
+  await expect(list.getByRole('button', { name: 'Baixar backup das lições exibidas' })).toBeDisabled();
   await search.fill('FICTICIA PLANEJADA');
   await expect(titles).toHaveText([planned.title]);
   await search.fill('FICTICIA inventado referência planejada');
@@ -43,6 +44,12 @@ test('filtra a lista sem mudar totais, backup ou lições locais', async ({ page
   await page.getByRole('button', { name: 'Baixar backup do trimestre' }).click();
   const downloaded = JSON.parse(await readFile(await (await download).path(), 'utf8'));
   expect(downloaded.lessons.map(lesson => lesson.id)).toEqual([planned.id, taught.id]);
+  const filteredDownload = page.waitForEvent('download');
+  await list.getByRole('button', { name: 'Baixar backup das lições exibidas' }).click();
+  const filteredFile = await filteredDownload;
+  expect(filteredFile.suggestedFilename()).toMatch(/^backup-ebd-2040-01-filtradas-/);
+  const filtered = JSON.parse(await readFile(await filteredFile.path(), 'utf8'));
+  expect(filtered).toMatchObject({ format: downloaded.format, version: downloaded.version, lessons: [planned] });
 
   await search.fill('');
   await quarter.selectOption('2040-02');
