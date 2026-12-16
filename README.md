@@ -4,6 +4,24 @@
 
 Cadastro de lições, trimestre, objetivos, referências, divisão de tempo, questões, acompanhamento e exportação em PDF.
 
+## Arquitetura em um mapa
+
+```mermaid
+flowchart TD
+    Formulario["App.tsx · cadastro e filtros"] --> Regras["lesson.ts · validação e duração"]
+    Formulario --> Local["storage.ts · armazenamento no navegador"]
+    Formulario --> Arquivos["backup.ts e pdf.ts · arquivos locais"]
+    Formulario --> Painel["ArchivePanel.tsx · arquivo opcional"]
+    Painel --> Cliente["archive.ts · chamadas com token"]
+    Cliente --> Api["Laravel · API de lições"]
+    Api --> Banco["SQLite ou PostgreSQL"]
+```
+
+O [formulário](src/App.tsx) funciona direto no navegador e guarda as lições
+no [armazenamento local](src/storage.ts). PDF e backup JSON são arquivos
+distintos. O [arquivo Laravel](laravel/README.md) é opcional e só recebe
+dados quando usado pelo painel, por meio da [API autenticada](src/archive.ts).
+
 ## Como executar
 
 Requisitos para o modo local: Node.js 24 e npm. Não é necessário
@@ -41,6 +59,8 @@ em uma janela privativa e crie uma lição fictícia:
 Em **Lições do trimestre**, use a data inicial, a final ou ambas para recortar a
 lista. Os limites incluem o próprio dia e podem ser combinados com a busca e
 a situação. O filtro não altera os totais do trimestre nem seu backup.
+Use **Limpar filtros** para restaurar a lista inteira sem trocar de trimestre
+ou perder alterações no formulário da lição.
 
 Em **Lições do trimestre**, busque por título, tema ou referência bíblica, sem distinguir acentos ou maiúsculas, e combine a busca com o filtro de planejadas ou ministradas. Todos os termos precisam aparecer, mas podem estar em campos diferentes e em qualquer ordem. Os filtros não alteram o acompanhamento nem o backup completo do trimestre. Use **Baixar backup das lições exibidas** para guardar apenas os resultados filtrados em um JSON que pode ser importado novamente.
 

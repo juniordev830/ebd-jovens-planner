@@ -30,6 +30,7 @@ export default function App() {
   const [readingBackup, setReadingBackup] = useState(false);
   const summary = quarterSummary(lessons, quarter);
   const backupPreview = pendingBackup === null ? null : planBackupImport(lessons, pendingBackup);
+  const hasLessonFilters = Boolean(lessonQuery || lessonStatus !== 'all' || lessonFrom || lessonTo);
   const invalidLessonPeriod = Boolean(lessonFrom && lessonTo && lessonFrom > lessonTo);
   const visibleLessons = filterLessonList(summary.lessons, lessonQuery, lessonStatus, { from: lessonFrom, to: lessonTo });
   const listMessage = invalidLessonPeriod ? 'A data inicial não pode ser posterior à final.'
@@ -225,6 +226,14 @@ export default function App() {
             setRemoveId('');
           }} /></label>
         </div>
+        <button type="button" className="quiet" aria-disabled={!hasLessonFilters} onClick={() => {
+          if (!hasLessonFilters) return;
+          setLessonQuery('');
+          setLessonStatus('all');
+          setLessonFrom('');
+          setLessonTo('');
+          setRemoveId('');
+        }}>Limpar filtros</button>
         <p className={invalidLessonPeriod ? 'error' : 'muted'} role="status">{listMessage}</p>
         <button type="button" onClick={() => downloadBackup(visibleLessons, quarter, true)} disabled={!visibleLessons.length}>Baixar backup das lições exibidas</button>
         <ul className="list">{visibleLessons.map(lesson => <li className="subtle stack" key={lesson.id}>
