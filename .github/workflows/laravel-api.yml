@@ -14,23 +14,11 @@ jobs:
       matrix:
         php: ['8.3', '8.4']
         database: [sqlite, pgsql]
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: ebd_test
-          POSTGRES_USER: ebd_test
-          POSTGRES_PASSWORD: ci_only_ephemeral_password
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U ebd_test -d ebd_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     env:
       DB_CONNECTION: ${{ matrix.database }}
       DB_DATABASE: ${{ matrix.database == 'sqlite' && ':memory:' || 'ebd_test' }}
       DB_HOST: 127.0.0.1
+      DB_PORT: 55432
       DB_USERNAME: ebd_test
       DB_PASSWORD: ci_only_ephemeral_password
       CACHE_STORE: array
@@ -47,11 +35,49 @@ jobs:
           extensions: mbstring, pdo_sqlite, pdo_pgsql
           tools: composer:v2
           coverage: none
+      - name: Start local PostgreSQL 17
+        if: matrix.database == 'pgsql'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Signed PGDG packages avoid the Docker Hub dependency while preserving PostgreSQL 17.
+          source /etc/os-release
+          keydir=/usr/share/keyrings
+          sudo install -d -m 0755 "$keydir"
+          curl -fsSL --retry 3 https://www.postgresql.org/media/keys/ACCC4CF8.asc -o "$RUNNER_TEMP/pgdg.asc"
+          fingerprint="$(gpg --batch --show-keys --with-colons "$RUNNER_TEMP/pgdg.asc" | awk -F: '$1 == "fpr" && !seen++ {print $10}')"
+          test "$fingerprint" = B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+          sudo install -m 0644 "$RUNNER_TEMP/pgdg.asc" "$keydir/postgresql-pgdg.asc"
+          printf 'deb [signed-by=%s/postgresql-pgdg.asc] https://apt.postgresql.org/pub/repos/apt %s-pgdg main\n' "$keydir" "$VERSION_CODENAME" |
+            sudo tee /etc/apt/sources.list.d/ebd-pgdg.list >/dev/null
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends postgresql-17
+          pg=/usr/lib/postgresql/17/bin
+          umask 077
+          password_file="$(mktemp "$RUNNER_TEMP/pg-password.XXXXXX")"
+          trap 'rm -f "$password_file"' EXIT
+          printf '%s\n' "$DB_PASSWORD" > "$password_file"
+          "$pg/initdb" --pgdata="$RUNNER_TEMP/ebd-pg" --username="$DB_USERNAME" --pwfile="$password_file" \
+            --auth-host=scram-sha-256 --auth-local=trust --no-locale --encoding=UTF8
+          "$pg/pg_ctl" --pgdata="$RUNNER_TEMP/ebd-pg" --log="$RUNNER_TEMP/ebd-pg.log" --wait \
+            --options="-h $DB_HOST -p $DB_PORT -k $RUNNER_TEMP" start
+          PGPASSWORD="$DB_PASSWORD" "$pg/createdb" --host="$DB_HOST" --port="$DB_PORT" \
+            --username="$DB_USERNAME" "$DB_DATABASE"
+          PGPASSWORD="$DB_PASSWORD" "$pg/psql" --host="$DB_HOST" --port="$DB_PORT" \
+            --username="$DB_USERNAME" --dbname="$DB_DATABASE" --set=ON_ERROR_STOP=1 \
+            --command='SHOW server_version'
       - run: composer validate --no-check-publish
       - run: composer install --no-interaction --prefer-dist
       - run: composer audit
       - run: php artisan route:list --json
       - run: php artisan test --fail-on-warning
+      - name: Stop local PostgreSQL
+        if: always() && matrix.database == 'pgsql'
+        shell: bash
+        run: |
+          if test -f "$RUNNER_TEMP/ebd-pg/postmaster.pid"; then
+            /usr/lib/postgresql/17/bin/pg_ctl --pgdata="$RUNNER_TEMP/ebd-pg" --wait stop
+          fi
   browser:
     runs-on: ubuntu-latest
     steps:

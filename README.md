@@ -4,6 +4,24 @@
 
 Cadastro de lições, trimestre, objetivos, referências, divisão de tempo, questões, acompanhamento e exportação em PDF.
 
+## Arquitetura em um mapa
+
+```mermaid
+flowchart TD
+    Formulario["App.tsx · cadastro e filtros"] --> Regras["lesson.ts · validação e duração"]
+    Formulario --> Local["storage.ts · armazenamento no navegador"]
+    Formulario --> Arquivos["backup.ts e pdf.ts · arquivos locais"]
+    Formulario --> Painel["ArchivePanel.tsx · arquivo opcional"]
+    Painel --> Cliente["archive.ts · chamadas com token"]
+    Cliente --> Api["Laravel · API de lições"]
+    Api --> Banco["SQLite ou PostgreSQL"]
+```
+
+O [formulário](src/App.tsx) funciona direto no navegador e guarda as lições
+no [armazenamento local](src/storage.ts). PDF e backup JSON são arquivos
+distintos. O [arquivo Laravel](laravel/README.md) é opcional e só recebe
+dados quando usado pelo painel, por meio da [API autenticada](src/archive.ts).
+
 ## Como executar
 
 Requisitos para o modo local: Node.js 24 e npm. Não é necessário
