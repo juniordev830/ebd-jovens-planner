@@ -100,9 +100,21 @@ test('filtra por data inclusiva sem alterar os totais nem o armazenamento', asyn
   await expect(list.getByRole('status')).toHaveText('A data inicial não pode ser posterior à final.');
   await expect(titles).toHaveCount(0);
 
-  await from.fill('');
-  await to.fill('');
-  await expect(titles).toHaveText([before.title, start.title, after.title]);
+  const clear = list.getByRole('button', { name: 'Limpar filtros' });
+  const titleDraft = page.getByLabel('Título', { exact: true });
+  await titleDraft.fill('Rascunho não salvo');
+  await expect(clear).toBeEnabled();
+  await clear.focus();
+  await clear.press('Enter');
+  await expect(clear).toBeFocused();
+  await expect(clear).toBeDisabled();
+  await expect(from).toHaveValue('');
+  await expect(to).toHaveValue('');
+  await expect(list.getByRole('searchbox')).toHaveValue('');
+  await expect(list.getByLabel('Filtrar situação das lições')).toHaveValue('all');
+  await expect(page.getByLabel('Filtrar trimestre')).toHaveValue('2040-01');
+  await expect(titleDraft).toHaveValue('Rascunho não salvo');
+  await expect(titles).toHaveText([before.title, start.title, end.title, after.title]);
   await expect(page.locator('#acompanhamento .stat strong')).toHaveText(['4', '1', '240']);
   expect(await page.evaluate(() => localStorage.getItem('ebd-v1'))).toBe(original);
 });
