@@ -6,7 +6,9 @@ Cadastro de lições, trimestre, objetivos, referências, divisão de tempo, que
 
 ## Como executar
 
-Requisitos: Node.js 24 e npm. Para a concordância, Python 3.12 também é necessário.
+Requisitos para o modo local: Node.js 24 e npm. Não é necessário
+instalar Python, subir uma API ou configurar um banco de dados.
+O arquivo no servidor é opcional e tem [requisitos próprios](laravel/README.md).
 
 ```bash
 npm ci
@@ -22,7 +24,19 @@ npm run build
 
 ## Exemplo de uso
 
-Cadastre uma lição com data, objetivos e referências, distribua o tempo e baixe o PDF.
+Para testar sem misturar o exemplo com aulas reais, abra o endereço local
+em uma janela privativa e crie uma lição fictícia:
+
+1. Em **Nova lição**, use o título `Aula demonstrativa`, tema
+   `Permanecer em Cristo`, trimestre `2026-04` e data `2026-12-20`.
+   Preencha os objetivos e a referência `João 15:1–8`.
+2. Confira os minutos de cada etapa em **Distribuição do tempo**. O
+   indicador mostra quanto ainda cabe na duração total. Clique em
+   **Salvar lição** e selecione o 4º trimestre de 2026 em **Acompanhamento**.
+3. Confira a lição na lista. O PDF serve para leitura; para levar a lição
+   a outro navegador, guarde o JSON do trimestre antes de fechar a janela
+   privativa. O exemplo não precisa do painel **Arquivo no servidor**.
+
 Em **Lições do trimestre**, use a data inicial, a final ou ambas para recortar a
 lista. Os limites incluem o próprio dia e podem ser combinados com a busca e
 a situação. O filtro não altera os totais do trimestre nem seu backup.
@@ -37,7 +51,7 @@ As lições são criadas pelo professor. Não há reprodução de revistas ou li
 
 ## Arquitetura e fontes
 
-A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. Os dados pessoais dos recursos que exigem persistência usam armazenamento local do navegador. A concordância possui API FastAPI e índice local em `backend/`.
+A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. As lições do modo local ficam no armazenamento do navegador. A API opcional de arquivo está em `laravel/`; o app só envia uma lição quando o professor usa o painel de arquivo.
 
 As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do código está em [LICENSE](LICENSE). O fluxo em `.github/workflows/ci.yml` executa testes e build em pushes e pull requests.
 
