@@ -72,3 +72,12 @@ test('só um 404 na consulta permite tratar a lição como nova', async context 
   await assert.rejects(getArchivedLesson(token, lesson.id),
     (reason: unknown) => reason instanceof ArchiveError && reason.status === 503);
 });
+
+test('salvamento só confirma a lição solicitada na próxima revisão', async context => {
+  let data = { ...record, revision: 2, lesson: { ...lesson, id: '018e5280-56b2-74e1-8d54-a832a2b32879' } };
+  const fetcher = context.mock.method(globalThis, 'fetch', async () => Response.json({ data }));
+  await assert.rejects(saveArchivedLesson(token, lesson, 1), /outra lição/);
+  data = { ...record, revision: 1 };
+  await assert.rejects(saveArchivedLesson(token, lesson, 1), /revisão inesperada/);
+  assert.equal(fetcher.mock.callCount(), 2);
+});

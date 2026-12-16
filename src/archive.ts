@@ -69,5 +69,8 @@ export async function saveArchivedLesson(token: string, lesson: Lesson, revision
   }
   const raw = await request(token, '/lessons/' + encodeURIComponent(lesson.id), 'PUT', { lesson, revision });
   if (!raw || typeof raw !== 'object' || !('data' in raw)) throw new Error('Resposta inválida do arquivo.');
-  return readArchivedLesson(raw.data);
+  const record = readArchivedLesson(raw.data);
+  if (record.lesson.id !== lesson.id) throw new Error('O servidor retornou outra lição. Consulte o arquivo antes de tentar novamente.');
+  if (record.revision !== revision + 1) throw new Error('O servidor retornou uma revisão inesperada. Consulte o arquivo antes de tentar novamente.');
+  return record;
 }

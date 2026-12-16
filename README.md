@@ -9,6 +9,7 @@ Cadastro de lições, trimestre, objetivos, referências, divisão de tempo, que
 Requisitos para o modo local: Node.js 24 e npm. Não é necessário
 instalar Python, subir uma API ou configurar um banco de dados.
 O arquivo no servidor é opcional e tem [requisitos próprios](laravel/README.md).
+Se o servidor devolver outro ID ou uma revisão inesperada após um envio, o painel não confirma o salvamento. Consulte o trimestre novamente antes de repetir a operação.
 
 ```bash
 npm ci
