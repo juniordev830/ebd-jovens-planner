@@ -43,9 +43,17 @@ export async function listArchivedLessons(token: string, quarter: string, page =
   const raw = await request(token, '/lessons?' + new URLSearchParams({ quarter, page: String(page), limit: '20' }));
   if (!raw || typeof raw !== 'object') throw new Error('Resposta inválida do arquivo.');
   const result = raw as { data?: unknown; meta?: ArchivePage['meta'] };
-  if (!Array.isArray(result.data) || !result.meta || !Number.isInteger(result.meta.current_page)
-      || !Number.isInteger(result.meta.last_page) || !Number.isInteger(result.meta.total)) throw new Error('Resposta inválida do arquivo.');
-  return { data: result.data.map(readArchivedLesson), meta: result.meta };
+  if (!Array.isArray(result.data) || !result.meta || !Number.isSafeInteger(result.meta.current_page)
+      || result.meta.current_page < 1 || result.meta.current_page !== page
+      || !Number.isSafeInteger(result.meta.last_page) || result.meta.last_page < 1
+      || !Number.isSafeInteger(result.meta.total) || result.meta.total < 0
+      || result.data.length > 20 || result.data.length > result.meta.total) throw new Error('Resposta inválida do arquivo.');
+  const data = result.data.map(readArchivedLesson);
+  if (data.some(record => record.lesson.quarter !== quarter)
+      || new Set(data.map(record => record.lesson.id)).size !== data.length) {
+    throw new Error('Resposta inválida do arquivo.');
+  }
+  return { data, meta: result.meta };
 }
 
 export async function getArchivedLesson(token: string, id: string): Promise<ArchivedLesson | null> {

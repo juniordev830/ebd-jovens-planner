@@ -81,3 +81,25 @@ test('salvamento só confirma a lição solicitada na próxima revisão', async 
   await assert.rejects(saveArchivedLesson(token, lesson, 1), /revisão inesperada/);
   assert.equal(fetcher.mock.callCount(), 2);
 });
+
+test('rejeita página fora do contrato ou lições de outro trimestre', async context => {
+  let data: unknown;
+  context.mock.method(globalThis, 'fetch', async () => Response.json(data));
+  const meta = { current_page: 1, last_page: 1, total: 1 };
+  for (const invalid of [
+    {data:[record],meta:{...meta,current_page:0}},
+    {data:[record],meta:{...meta,current_page:2}},
+    {data:[record],meta:{...meta,last_page:0}},
+    {data:[record],meta:{...meta,total:-1}},
+    {data:[record],meta:{...meta,total:Number.MAX_SAFE_INTEGER+1}},
+    {data:[record,record],meta:{...meta,total:2}},
+    {data:[{...record,lesson:{...lesson,quarter:'2027-01'}}],meta},
+  ]) {
+    data = invalid;
+    await assert.rejects(listArchivedLessons(token,'2026-04',1),/Resposta inválida/);
+  }
+  data = {data:[record],meta};
+  assert.deepEqual(await listArchivedLessons(token,'2026-04',1),data);
+  data = {data:[],meta:{current_page:3,last_page:1,total:0}};
+  assert.deepEqual(await listArchivedLessons(token,'2026-04',3),data);
+});
