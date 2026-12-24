@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { saveAndWait } = require('./persistence.cjs');
 
 test('uma aba desatualizada preserva a lição gravada em outra aba', async ({ context, page }) => {
   await context.route('**/api/**', route => route.abort());
@@ -6,17 +7,17 @@ test('uma aba desatualizada preserva a lição gravada em outra aba', async ({ c
   const other = await context.newPage();
   await other.goto('/');
 
-  async function save(tab, title) {
+  async function save(tab, title, wait = false) {
     await tab.getByLabel('Título', { exact: true }).fill(title);
     await tab.getByLabel('Tema', { exact: true }).fill('Tema fictício');
     await tab.getByLabel('Objetivos pedagógicos').fill('Objetivo fictício');
     await tab.getByLabel('Referências bíblicas').fill('João 15:1');
+    if (wait) return await saveAndWait(tab);
     await tab.getByRole('button', { name: 'Salvar lição' }).click();
   }
 
-  await save(other, 'Lição de outra aba');
+  const stored = await save(other, 'Lição de outra aba', true);
   await expect(other.getByText('Lição salva.', { exact: true })).toBeVisible();
-  const stored = await other.evaluate(() => localStorage.getItem('ebd-v1'));
   expect(JSON.parse(stored).map(lesson => lesson.title)).toEqual(['Lição de outra aba']);
 
   await save(page, 'Lição da aba desatualizada');
@@ -65,7 +66,7 @@ test('o Web Lock serializa gravações simultâneas e protege a versão vencedor
   await expect(page.getByText('Lição salva.', { exact: true })).toBeVisible();
   await expect(other.getByRole('alert').filter({ hasText: /outra aba/i })).toBeVisible();
   await expect(other.getByText('Lição atualizada nesta sessão.')).toBeVisible();
-  expect(JSON.parse(await holder.evaluate(() => localStorage.getItem('ebd-v1'))).map(lesson => lesson.title))
+  await expect.poll(() => holder.evaluate(() => JSON.parse(localStorage.getItem('ebd-v1') ?? '[]').map(lesson => lesson.title)))
     .toEqual(['Primeira versão revisada']);
   await holder.reload();
   await expect(holder.getByText('Primeira versão revisada', { exact: true })).toBeVisible();
