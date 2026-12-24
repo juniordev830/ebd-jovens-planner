@@ -1,4 +1,4 @@
-Planejador EBD Jovens — candidato local v1.0.1
+Planejador EBD Jovens — candidato local v1.0.2
 
 1. Extraia o ZIP em uma pasta nova. Preserve LICENSE e licenses/ com o pacote.
    VERSION.txt identifica a versão; SHA256SUMS permite conferir os arquivos
@@ -26,5 +26,7 @@ aplicáveis aos componentes antes de redistribuição comercial.
 Validação automatizada: Chromium em Linux; o comando de instalação para
 Windows é fornecido, mas não há teste físico nesse sistema ou em dispositivos
 móveis. Não há serviço de suporte, garantia comercial ou release publicado.
-Distribuição comercial pendente de esclarecimento de direitos incorporados
-no jsPDF (https://github.com/parallax/jsPDF/issues/4033).
+O PDF-lib substitui jsPDF nesta versão. PDF A4 com texto WinAnsi, incluindo
+acentos portugueses; caracteres não representáveis são recusados, sem alterar
+os dados locais. Preserve o backup JSON para texto integral. Consulte os
+avisos das métricas Adobe AFM em licenses/Adobe-AFM.txt antes de distribuir.

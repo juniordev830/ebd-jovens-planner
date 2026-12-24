@@ -70,10 +70,19 @@ export default function App() {
     setExporting(true);
     setError('');
     try {
-      const { lessonPdf } = await import('./pdf.ts');
-      lessonPdf(lesson).save('plano-ebd-' + lesson.date + '.pdf');
-    } catch {
-      setError('Não foi possível gerar o PDF. Tente novamente.');
+      const { createLessonPdf } = await import('./pdf.ts');
+      const bytes = await createLessonPdf(lesson);
+      const file = new Blob([new Uint8Array(bytes)], { type: 'application/pdf' });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'plano-ebd-' + lesson.date + '.pdf';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setError(error instanceof Error && error.message === 'PDF_UNSUPPORTED_TEXT'
+        ? 'O PDF não suporta alguns caracteres desta lição. Exporte o backup JSON para preservar o texto integral.'
+        : 'Não foi possível gerar o PDF. Tente novamente.');
     } finally {
       setExporting(false);
     }

@@ -13,7 +13,7 @@ flowchart TD
         Formulario("Cadastro e filtros<br/>App.tsx")
         Regras("Validação e duração<br/>lesson.ts")
         Local("Persistência com Web Locks<br/>storage.ts")
-        Arquivos("Backup JSON e PDF<br/>backup.ts · pdf.ts")
+        Arquivos("Backup JSON e PDF-lib<br/>backup.ts · pdf.ts")
         Painel("Arquivo opcional<br/>ArchivePanel.tsx")
         Cliente("Cliente com token<br/>archive.ts")
     end
@@ -62,7 +62,7 @@ npm test
 npm run build
 ```
 
-## Candidato de instalação local (ZIP) — v1.0.1
+## Candidato de instalação local (ZIP) — v1.0.2
 
 Para preparar uma cópia estática de avaliação, use Node.js 24, npm e Python 3:
 
@@ -91,8 +91,9 @@ Node ou internet para executar a cópia. O armazenamento pertence ao endereço,
 porta e perfil de navegador; exporte JSON antes de migrar instâncias. O arquivo
 Laravel não faz parte desta distribuição. Antes da distribuição comercial,
 revise os textos e as obrigações de todas as licenças aplicáveis; o pacote não
-inclui revistas ou material da CPAD/SBB. A revisão identificou uma pendência
-de direitos de redistribuição em um componente incorporado no jsPDF; consulte
+inclui revistas ou material da CPAD/SBB. O PDF usa PDF-lib, com
+acentos portugueses e paginação automática. Para caracteres fora de WinAnsi
+(como emoji, grego ou hebraico), guarde o texto integral no backup JSON. Consulte
 [fontes e licenças](docs/FONTES.md) antes de distribuir. Consulte também
 o [histórico de versões](CHANGELOG.md).
 

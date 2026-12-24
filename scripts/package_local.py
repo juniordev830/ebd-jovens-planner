@@ -9,7 +9,7 @@ import re
 import zipfile
 
 ASSET = re.compile(r'[A-Za-z0-9_.-]+-[A-Za-z0-9_-]+\.(?:js|css|woff2)\Z')
-NOTICE = re.compile(r'(?:licen[cs]e(?:[-_.].*)?|notice(?:[-_.].*)?|feel-free\.md)\Z', re.I)
+NOTICE = re.compile(r'(?:licen[cs]e(?:[-_.].*)?|notice(?:[-_.].*)?|copyrightnotice(?:[-_.].*)?|feel-free\.md)\Z', re.I)
 
 
 def package(root: Path, target: Path) -> None:
@@ -58,6 +58,10 @@ def package(root: Path, target: Path) -> None:
             raise ValueError(f'Licença ausente: {name}')
         for path in licenses:
             include('licenses/' + name + '/' + path.name, path)
+        if name == 'node_modules/@pdf-lib/standard-fonts':
+            include('licenses/Adobe-AFM.txt', root / 'docs/licenses/Adobe-AFM.txt')
+            include('licenses/afm-MIT.txt', root / 'docs/licenses/afm-MIT.txt')
+            include('licenses/' + name + '/README.md', directory / 'README.md')
         inventory.append(f"{name}: {meta['version']} — {meta.get('license', 'consulte o texto incluído')}")
     files['licenses/DEPENDENCIAS.txt'] = ('\n'.join(inventory) + '\n').encode('utf-8')
     include('LEIA-ME.txt', root / 'docs/INSTALACAO-LOCAL.txt')

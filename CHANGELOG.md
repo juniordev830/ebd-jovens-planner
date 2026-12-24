@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 1.0.2
+
+- Substituição de jsPDF por PDF-lib com download direto, acentos, paginação A4 e quebra de palavras extensas.
+- Verificação independente do conteúdo PDF baixado e avisos das métricas AFM e dependências.
+
 ## 1.0.1
 
 - Distribuição local com versão identificada, manifesto SHA-256 dos arquivos e histórico de versões.

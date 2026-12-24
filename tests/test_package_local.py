@@ -88,6 +88,33 @@ class PackageTests(unittest.TestCase):
         self.assertFalse(target.exists())
         self.assertEqual(list(self.root.glob('.ebd-package-*')), [])
 
+    def test_preserves_pdf_runtime_notices(self):
+        lock_path = self.root / 'package-lock.json'
+        lock = json.loads(lock_path.read_text())
+        for name in ('node_modules/@pdf-lib/standard-fonts', 'node_modules/tslib'):
+            lock['packages'][name] = {'version': '1.0.0', 'license': 'MIT'}
+            directory = self.root / name
+            directory.mkdir(parents=True)
+            (directory / 'package.json').write_text('{"version":"1.0.0"}')
+            (directory / 'LICENSE.md').write_text('license')
+        lock_path.write_text(json.dumps(lock))
+        (self.root / 'node_modules/tslib/CopyrightNotice.txt').write_text('notice')
+        (self.root / 'node_modules/@pdf-lib/standard-fonts/README.md').write_text('fork attribution')
+        afm = self.root / 'docs/licenses/Adobe-AFM.txt'
+        afm.parent.mkdir()
+        afm.write_text('metrics notice')
+        (afm.parent / 'afm-MIT.txt').write_text('original MIT')
+        output = self.root / 'pdf.zip'
+        package(self.root, output)
+        with zipfile.ZipFile(output) as z:
+            self.assertEqual(z.read('licenses/Adobe-AFM.txt'), b'metrics notice')
+            self.assertEqual(z.read('licenses/afm-MIT.txt'), b'original MIT')
+            self.assertEqual(z.read('licenses/node_modules/tslib/CopyrightNotice.txt'), b'notice')
+            self.assertEqual(z.read('licenses/node_modules/@pdf-lib/standard-fonts/README.md'), b'fork attribution')
+        afm.unlink()
+        with self.assertRaisesRegex(ValueError, 'Arquivo obrigatório inválido'):
+            package(self.root, self.root / 'without-afm.zip')
+
     def test_rejects_unexpected_asset(self):
         (self.root / 'dist/assets/backup.json').write_text('private')
         with self.assertRaisesRegex(ValueError, 'Asset inesperado'):
