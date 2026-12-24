@@ -11,7 +11,7 @@ flowchart TD
     subgraph navegador["Navegador · funcionamento local"]
         Formulario("Cadastro e filtros<br/>App.tsx")
         Regras("Validação e duração<br/>lesson.ts")
-        Local("Persistência coordenada<br/>storage.ts")
+        Local("Persistência com Web Locks<br/>storage.ts")
         Arquivos("Backup JSON e PDF<br/>backup.ts · pdf.ts")
         Painel("Arquivo opcional<br/>ArchivePanel.tsx")
         Cliente("Cliente com token<br/>archive.ts")
@@ -21,7 +21,7 @@ flowchart TD
         Banco("SQLite ou PostgreSQL")
     end
     Formulario -->|"valida"| Regras
-    Formulario -->|"grava e lê"| Local
+    Formulario -->|"lê; grava apenas com bloqueio"| Local
     Formulario -->|"exporta ou restaura"| Arquivos
     Formulario -->|"seleciona lição"| Painel
     Painel -->|"solicita cópia manualmente"| Cliente
@@ -102,8 +102,11 @@ exclusivo por origem e chave antes de comparar e salvar o estado. O app indica
 quando está aguardando armazenamento local. Se outra aba já alterou o arquivo
 local, a aba desatualizada exibe um aviso, preserva a versão gravada e mantém as
 próprias alterações apenas nesta sessão. Baixe um backup antes de recarregar.
-Em navegadores sem Web Locks, permanece a comparação de versões antes da
-gravação, sem garantia de serialização de gravações simultâneas. O bloqueio
+Em navegadores sem Web Locks, a interface abre as lições existentes, mas
+não grava alterações no armazenamento local: o aviso permanece visível e
+PDF/backup continuam disponíveis. Use um navegador compatível em contexto
+seguro (HTTPS ou loopback) para persistir novas alterações; antes de sair,
+exporte a sessão e importe o backup no navegador compatível. O bloqueio
 coordena somente abas que executam esta versão do planejador.
 
 ## Código e roteiro de estudo

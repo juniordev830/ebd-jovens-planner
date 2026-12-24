@@ -70,3 +70,40 @@ test('o Web Lock serializa gravações simultâneas e protege a versão vencedor
   await holder.reload();
   await expect(holder.getByText('Primeira versão revisada', { exact: true })).toBeVisible();
 });
+
+test('sem Web Locks, edição fica na sessão e mantém a versão persistida', async ({ context, page }) => {
+  await context.route('**/api/**', route => route.abort());
+  await page.goto('/');
+  await page.getByLabel('Título', { exact: true }).fill('Lição persistida');
+  await page.getByLabel('Tema', { exact: true }).fill('Tema fictício');
+  await page.getByLabel('Objetivos pedagógicos').fill('Objetivo fictício');
+  await page.getByLabel('Referências bíblicas').fill('João 15:1');
+  await page.getByRole('button', { name: 'Salvar lição' }).click();
+  await expect(page.getByText('Lição salva.', { exact: true })).toBeVisible();
+  const stored = await page.evaluate(() => localStorage.getItem('ebd-v1'));
+  expect(JSON.parse(stored).map(lesson => lesson.title)).toEqual(['Lição persistida']);
+
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'locks', { value: undefined, configurable: true });
+  });
+  const unsupported = await context.newPage();
+  await unsupported.goto('/');
+  await expect(unsupported.getByText('Lição persistida', { exact: true })).toBeVisible();
+  await unsupported.getByLabel('Título', { exact: true }).fill('Lição somente na sessão');
+  await unsupported.getByLabel('Tema', { exact: true }).fill('Tema fictício');
+  await unsupported.getByLabel('Objetivos pedagógicos').fill('Objetivo fictício');
+  await unsupported.getByLabel('Referências bíblicas').fill('João 15:1');
+  await unsupported.getByRole('button', { name: 'Salvar lição' }).click();
+  await expect(unsupported.getByText('Lição somente na sessão', { exact: true })).toBeVisible();
+  await expect(unsupported.getByRole('alert').filter({ hasText: /Web Locks/i })).toBeVisible();
+  await expect(unsupported.getByText('Lição atualizada nesta sessão.')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('ebd-v1'))).toBe(stored);
+  const download = unsupported.waitForEvent('download');
+  await unsupported.getByRole('button', { name: 'Baixar backup JSON', exact: true }).click();
+  const backup = await download;
+  const bytes = await require('node:fs/promises').readFile(await backup.path(), 'utf8');
+  expect(bytes).toContain('Lição somente na sessão');
+  await unsupported.reload();
+  await expect(unsupported.getByText('Lição persistida', { exact: true })).toBeVisible();
+  await expect(unsupported.getByText('Lição somente na sessão', { exact: true })).toHaveCount(0);
+});
