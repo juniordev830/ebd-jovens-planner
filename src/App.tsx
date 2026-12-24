@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { filterLessonList, newLesson, parseStoredLessons, quarterSummary, stages, timeUsed, validLesson } from './lesson.ts';
+import { filterLessonList, newLesson, parseStoredLessons, quarterSummary, printSections, stages, timeUsed, validLesson } from './lesson.ts';
 import type { Lesson, LessonStatusFilter } from './lesson.ts';
 import { useLocalState } from './storage.ts';
 import { decodeBackup, makeBackup, maxBackupBytes, newBackupLessons, planBackupImport } from './backup.ts';
@@ -23,6 +23,9 @@ export default function App() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [printLesson, setPrintLesson] = useState<Lesson | null>(null);
+  const printTitle = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (printLesson) printTitle.current?.focus(); }, [printLesson]);
   const [removeId, setRemoveId] = useState('');
   const [pendingBackup, setPendingBackup] = useState<Lesson[] | null>(null);
   const [backupError, setBackupError] = useState('');
@@ -81,7 +84,7 @@ export default function App() {
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
       setError(error instanceof Error && error.message === 'PDF_UNSUPPORTED_TEXT'
-        ? 'O PDF não suporta alguns caracteres desta lição. Exporte o backup JSON para preservar o texto integral.'
+        ? 'O download direto não suporta alguns caracteres desta lição. Use Imprimir / salvar PDF para conferir o texto no navegador ou exporte o backup JSON.'
         : 'Não foi possível gerar o PDF. Tente novamente.');
     } finally {
       setExporting(false);
@@ -146,7 +149,30 @@ export default function App() {
     );
   }
 
-  return <div className="split">
+  return <>
+  {printLesson && <section className="print-preview" aria-labelledby="print-title">
+    <div className="print-controls panel stack">
+      <p>Confira a lição antes de imprimir ou escolher “Salvar como PDF” no navegador.
+        A aparência e os caracteres disponíveis dependem das fontes instaladas. O backup JSON preserva o texto integral.</p>
+      <div className="row">
+        <button type="button" className="primary" onClick={() => window.print()}>Abrir impressão</button>
+        <button type="button" onClick={() => {
+          setPrintLesson(null);
+          requestAnimationFrame(() => document.getElementById('licoes')?.focus());
+        }}>Voltar ao planejamento</button>
+      </div>
+    </div>
+    <article className="print-sheet" lang="pt-BR">
+      <p>Escola Bíblica Dominical · Jovens</p>
+      <h2 id="print-title" tabIndex={-1} ref={printTitle} dir="auto">{printLesson.title}</h2>
+      {printSections(printLesson).map(([heading, value]) => <section key={heading}>
+        <h3>{heading}</h3>
+        <p dir="auto">{value}</p>
+      </section>)}
+    </article>
+  </section>}
+
+  <div className="split" hidden={Boolean(printLesson)}>
     <section className="panel stack" id="planejar" tabIndex={-1}>
       <div className="row between"><h2>{draft.id ? 'Editar lição' : 'Nova lição'}</h2>
         {draft.id && <button onClick={() => edit(newLesson(today, quarter))}>Nova lição</button>}
@@ -250,6 +276,7 @@ export default function App() {
           <div className="row">
             <button onClick={() => edit(lesson)}>Editar</button>
             <button disabled={exporting} onClick={() => void exportPdf(lesson)}>{exporting ? 'Gerando…' : 'Baixar PDF'}</button>
+            <button type="button" onClick={() => setPrintLesson(lesson)}>Imprimir / salvar PDF</button>
             {removeId === lesson.id ? <>
               <button className="danger" onClick={() => {
                 setLessons(previous => previous.filter(item => item.id !== lesson.id));
@@ -263,5 +290,5 @@ export default function App() {
         </li>)}</ul>
       </section>
     </aside>
-  </div>;
+  </div></>;
 }
