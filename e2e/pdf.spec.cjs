@@ -1,4 +1,5 @@
 const fs = require('node:fs/promises');
+const { execFileSync } = require('node:child_process');
 const { test, expect } = require('@playwright/test');
 
 test('baixa um PDF da lição criada localmente sem modificar o armazenamento', async ({ page }) => {
@@ -18,8 +19,10 @@ test('baixa um PDF da lição criada localmente sem modificar o armazenamento', 
   expect(download.suggestedFilename()).toMatch(/^plano-ebd-\d{4}-\d{2}-\d{2}\.pdf$/);
   const pdf = (await fs.readFile(await download.path())).toString('latin1');
   expect(pdf).toMatch(/^%PDF-/);
-  expect(pdf).toContain('Plano ficticio de aula');
-  expect(pdf).toContain('Objetivo ficticio para conferencia');
+  const extracted = execFileSync('pdftotext', [await download.path(), '-'], {encoding:'utf8'});
+  expect(extracted).toContain('Plano ficticio de aula');
+  expect(extracted).toContain('Objetivo ficticio para conferencia');
+  expect(extracted).toContain('João 15:1');
   expect(pdf).toMatch(/%%EOF\s*$/);
   expect(await page.evaluate(() => localStorage.getItem('ebd-v1'))).toBe(stored);
 });

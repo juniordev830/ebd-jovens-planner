@@ -13,24 +13,27 @@ As obras de referência são indicadas para consulta. Textos da SBB não foram i
 ## Distribuição estática candidata
 
 O ZIP inclui a licença MIT autoral, o texto OFL 1.1 da fonte DM Sans e os
-arquivos de licença das 27 entradas de dependência verificadas pelo lock
-(incluindo Vite, cujo polyfill integra o build). Os avisos legais reconhecidos
-pelo minificador permanecem nos arquivos JavaScript gerados; as licenças
-incluídas mantêm os direitos de cada componente, não são uma nova licença.
-O pacote contém ambas as licenças do DOMPurify 3.5.1 (Apache-2.0 ou MPL-2.0);
-a alternativa Apache-2.0 está disponível para sua distribuição e o aviso
-autoral permanece no JavaScript. O rgbcolor 1.0.1 contém `LICENSE.md` e
-`FEEL-FREE.md`; ambos são incluídos. O core-js 3.51.0 tem seu aviso MIT
-com os titulares no arquivo LICENSE. O Vite 7.3.8 disponibiliza
-`LICENSE.md` com a licença central e avisos de componentes.
+arquivos de licença das dependências verificadas pelo lock (incluindo Vite).
+O build conserva avisos legais reconhecidos pelo minificador. Os textos de
+licença acompanham o candidato, sem alterar os direitos de cada componente.
 
-**Pendência comercial:** a biblioteca jsPDF 4.2.1 declara MIT, mas o aviso
-incorporado referente ao MD5 de Joseph Myers informa que o autor não
-especificou uma licença. O [pedido de esclarecimento no repositório
-oficial](https://github.com/parallax/jsPDF/issues/4033) estava aberto em
-24/12/2026. Ainda há [uma pendência de aviso de licença do decodificador
-WebP](https://github.com/parallax/jsPDF/issues/3979). O fato de não utilizar
-essas funções diretamente não comprova que o código não esteja incorporado.
-A distribuição comercial do candidato deve aguardar esclarecimento aplicável
-ou substituição da biblioteca por alternativa com direitos verificados.
-Não foi publicada nenhuma distribuição comercial.
+A versão 1.0.2 substitui jsPDF 4.2.1 por PDF-lib 1.17.1 (MIT) e remove
+o código associado às pendências MD5 e WebP descritas em
+[4033](https://github.com/parallax/jsPDF/issues/4033) e
+[3979](https://github.com/parallax/jsPDF/issues/3979).
+O inventário inclui PDF-lib, @pdf-lib/standard-fonts, @pdf-lib/upng,
+Pako 1.0.11 (MIT e zlib), tslib 1.14.1 (0BSD e aviso Microsoft), React,
+React DOM, Scheduler e Vite. São preservados os textos originais de cada
+pacote e o README de standard-fonts, que identifica o projeto afm
+(Christopher Brown, 2015–2018, MIT; aviso em [afm-MIT.txt](licenses/afm-MIT.txt)). As métricas Adobe AFM das 14 fontes
+são convertidas em JSON comprimido pelo projeto standard-fonts e mantêm
+seus avisos. O arquivo [Adobe-AFM.txt](licenses/Adobe-AFM.txt) registra
+as condições de redistribuição e avisos extraídos das métricas instaladas.
+Nenhum programa de fonte Adobe é embutido no PDF. Consulte as condições
+aplicáveis antes de redistribuição, especialmente a cláusula AFM de
+distribuição sem cobrança pelo material AFM.
+
+PDF local de texto com Helvetica padrão, acentos portugueses, quebras de
+linha e paginação A4. Caracteres não representáveis em WinAnsi (por exemplo,
+emoji, hebraico ou grego) são recusados com aviso: use o backup JSON para
+preservar o texto integral. Não há publicação comercial nem parecer jurídico.

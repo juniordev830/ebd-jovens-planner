@@ -1,6 +1,6 @@
 # Arquitetura — EBD Jovens Planner
 
-O frontend React/TypeScript/Vite mantém suas lições em `localStorage`, exporta PDF e troca backups JSON. A integração opcional adiciona o módulo `laravel/` como arquivo de lições em um banco PostgreSQL. Não há backend anterior a migrar nem substituição dos dados locais.
+O frontend React/TypeScript/Vite mantém suas lições em `localStorage`, gera PDF local com PDF-lib e troca backups JSON. A integração opcional adiciona o módulo `laravel/` como arquivo de lições em um banco PostgreSQL. Não há backend anterior a migrar nem substituição dos dados locais.
 
 `ArchivePanel` realiza apenas operações solicitadas pelo usuário. `archive.ts` valida o contrato recebido, envia o token por cabeçalho e trata erros sem repetição automática de gravações. A interface permite arquivar cópias e importar somente IDs inexistentes no navegador. O servidor protege o CRUD por um token de proprietário único e revisão otimista. O contrato completo, modelo de dados, limites e comandos estão no [README da API](laravel/README.md).
 

@@ -16,7 +16,7 @@ Planejamento de lições e exportação de material de EBD. lesson.ts concentra 
 | [src/backup.ts](../src/backup.ts) | Implementação | `makeBackup`, `readBackup`, `newBackupLessons` |
 | [src/lesson.ts](../src/lesson.ts) | Implementação | `newLesson`, `timeUsed`, `validLesson`, `isStoredLesson`, `parseStoredLessons`, `quarterSummary`, `printSections` |
 | [src/main.tsx](../src/main.tsx) | Ponto de leitura para entrada ou composição | — |
-| [src/pdf.ts](../src/pdf.ts) | Implementação | `lessonPdf`, `line` |
+| [src/pdf.ts](../src/pdf.ts) | Implementação | `createLessonPdf`, `wrap`, `line` |
 | [src/storage.ts](../src/storage.ts) | Implementação | `useLocalState` |
 | [vite.config.ts](../vite.config.ts) | Implementação | — |
 | [index.html](../index.html) | Marcação ou estilos da interface | — |

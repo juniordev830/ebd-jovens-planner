@@ -97,6 +97,12 @@ jobs:
       - run: npm ci
       - run: composer install --working-dir=laravel --no-interaction --prefer-dist
       - run: npx playwright install --with-deps chromium
+      - name: Verificador PDF independente
+        run: |
+          if ! command -v pdftotext || ! command -v pdfinfo; then
+            sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
+          pdftotext -v
       - run: npm run test:e2e
       - name: Empacotar candidato local e testar instalação limpa
         run: |
@@ -110,9 +116,11 @@ jobs:
           python3 -m zipfile -t "$RUNNER_TEMP/ebd-first.zip"
           python3 -m zipfile -e "$RUNNER_TEMP/ebd-first.zip" "$RUNNER_TEMP/ebd-local"
           (cd "$RUNNER_TEMP/ebd-local" && sha256sum -c SHA256SUMS)
-          # Check preserved third-party notices in the actual emitted assets.
-          grep -Fq 'DOMPurify' "$RUNNER_TEMP"/ebd-local/app/assets/purify.es-*.js
-          grep -Fq 'Joseph Myers does not specify' "$RUNNER_TEMP"/ebd-local/app/assets/pdf-*.js
+          # Check preserved notices and absence of the removed dependency.
+          test -f "$RUNNER_TEMP/ebd-local/licenses/Adobe-AFM.txt"
+          test -f "$RUNNER_TEMP/ebd-local/licenses/node_modules/tslib/CopyrightNotice.txt"
+          test -f "$RUNNER_TEMP/ebd-local/licenses/node_modules/pdf-lib/LICENSE.md"
+          ! grep -Fq 'node_modules/jspdf' "$RUNNER_TEMP/ebd-local/licenses/DEPENDENCIAS.txt"
           python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/ebd-local/app" >/tmp/ebd-local.log 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
