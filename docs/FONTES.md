@@ -35,5 +35,9 @@ distribuição sem cobrança pelo material AFM.
 
 PDF local de texto com Helvetica padrão, acentos portugueses, quebras de
 linha e paginação A4. Caracteres não representáveis em WinAnsi (por exemplo,
-emoji, hebraico ou grego) são recusados com aviso: use o backup JSON para
-preservar o texto integral. Não há publicação comercial nem parecer jurídico.
+emoji, hebraico ou grego) são recusados no download direto com aviso. A
+prévia de impressão A4 usa a renderização e as fontes locais do navegador,
+sem adicionar novas dependências ou fontes ao ZIP. Grego e hebraico foram
+validados em Chromium/Linux com extração independente de texto; confira os
+glifos na sua plataforma. Isso não elimina a pendência de redistribuição dos
+AFM no download direto. Use o backup JSON para preservar o texto integral. Não há publicação comercial nem parecer jurídico.

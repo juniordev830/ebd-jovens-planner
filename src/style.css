@@ -90,3 +90,22 @@ details[open] summary { margin-bottom: .55rem; }
 }
 .lesson-time { background: var(--inset); padding: .75rem; margin: 0; }
 .lesson-time legend { padding: 0 .4rem; color: var(--accent); }
+
+/* Print preview uses the browser's local Unicode font fallback. Only the
+   explicitly selected saved lesson is printable while preview is open. */
+.split[hidden] { display: none; }
+.print-preview { display: grid; gap: 1rem; max-width: 52rem; margin-inline: auto; }
+.print-sheet { background: white; color: #17202a; color-scheme: light; padding: clamp(1rem, 5vw, 2.5rem); border-radius: 8px; font: 11pt/1.5 "DM Sans", system-ui, sans-serif; overflow-wrap: anywhere; }
+.print-sheet h2 { font-size: 21pt; margin: .5rem 0 1rem; }
+.print-sheet h3 { font-size: 12pt; margin: 1rem 0 .25rem; }
+.print-sheet p { white-space: pre-wrap; }
+@page { size: A4; margin: 20mm; }
+@media print {
+  body:has(.print-preview) { min-width: 0; background: white; color: #17202a; }
+  body:has(.print-preview) :is(.skip, .masthead, .intro, .print-controls) { display: none !important; }
+  body:has(.print-preview) main, .print-preview, .print-sheet { display: block; max-width: none; margin: 0; padding: 0; border-radius: 0; }
+  .print-sheet h2, .print-sheet h3 { break-after: avoid; }
+  .print-sheet p { widows: 2; orphans: 2; }
+}
+
+body:has(.print-preview) .atalhos { display: none; }

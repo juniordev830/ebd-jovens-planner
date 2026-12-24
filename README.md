@@ -14,6 +14,7 @@ flowchart TD
         Regras("Validação e duração<br/>lesson.ts")
         Local("Persistência com Web Locks<br/>storage.ts")
         Arquivos("Backup JSON e PDF-lib<br/>backup.ts · pdf.ts")
+        Impressao("Prévia A4 / impressão do navegador<br/>App.tsx · style.css")
         Painel("Arquivo opcional<br/>ArchivePanel.tsx")
         Cliente("Cliente com token<br/>archive.ts")
     end
@@ -25,6 +26,8 @@ flowchart TD
     Formulario -->|"valida"| Regras
     Formulario -->|"lê; grava apenas com bloqueio"| Local
     Formulario -->|"exporta ou restaura"| Arquivos
+    Formulario -->|"imprime lição selecionada"| Impressao
+    Regras -->|"seções da lição"| Impressao
     Formulario -->|"seleciona lição"| Painel
     Painel -->|"solicita cópia manualmente"| Cliente
     Cliente -->|"HTTP autenticado"| Api
@@ -33,14 +36,15 @@ flowchart TD
     classDef dados fill:#e4f3e8,stroke:#42764e,color:#183b24
     classDef servidor fill:#e3edf8,stroke:#426a99,color:#173451
     class Pacote,Formulario,Regras,Painel ui
-    class Local,Arquivos,Banco dados
+    class Local,Arquivos,Impressao,Banco dados
     class Cliente,Api servidor
 ```
 
 O [formulário](src/App.tsx) funciona direto no navegador e guarda as lições
 no [armazenamento local](src/storage.ts). A [validação](src/lesson.ts)
 confere os campos e o tempo. [PDF](src/pdf.ts) e [backup JSON](src/backup.ts)
-são arquivos distintos. O [arquivo Laravel](laravel/README.md) é opcional e só recebe
+são arquivos distintos. A prévia A4 reaproveita as seções do PDF com a
+impressão nativa do navegador. O [arquivo Laravel](laravel/README.md) é opcional e só recebe
 dados quando usado pelo painel, por meio da [API autenticada](src/archive.ts).
 
 ## Como executar
@@ -92,8 +96,12 @@ porta e perfil de navegador; exporte JSON antes de migrar instâncias. O arquivo
 Laravel não faz parte desta distribuição. Antes da distribuição comercial,
 revise os textos e as obrigações de todas as licenças aplicáveis; o pacote não
 inclui revistas ou material da CPAD/SBB. O PDF usa PDF-lib, com
-acentos portugueses e paginação automática. Para caracteres fora de WinAnsi
-(como emoji, grego ou hebraico), guarde o texto integral no backup JSON. Consulte
+acentos portugueses e paginação automática no download direto. A opção
+**Imprimir / salvar PDF** abre uma prévia A4 de apenas uma lição, usando as
+fontes Unicode do navegador e sistema (grego e hebraico verificados em
+Chromium/Linux; outros caracteres e plataformas dependem das fontes instaladas).
+Confira a prévia e escolha “Salvar como PDF” no diálogo do navegador. Guarde
+o texto integral no backup JSON; a impressão não altera o cadastro. Consulte
 [fontes e licenças](docs/FONTES.md) antes de distribuir. Consulte também
 o [histórico de versões](CHANGELOG.md).
 

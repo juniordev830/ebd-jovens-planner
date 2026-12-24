@@ -1,7 +1,9 @@
 import { chromium, expect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const origin = new URL(process.argv[2]).origin;
 const browser = await chromium.launch({ executablePath: process.env.EBD_CHROMIUM || undefined });
@@ -62,8 +64,33 @@ try {
   await expect.poll(() => fresh.evaluate(() => localStorage.getItem('ebd-v1'))).toBe(raw);
   await fresh.reload();
   await expect(fresh.getByText('Lição fictícia do pacote', { exact: true })).toBeVisible();
+  // Verify the alternate native print path from the extracted package, without
+  // distributing new font programs or sending the lesson to a remote service.
+  await fresh.getByLabel('Título', {exact:true}).fill('Unicode fictício');
+  await fresh.getByLabel('Tema', {exact:true}).fill('Demonstração');
+  await fresh.getByLabel('Objetivos pedagógicos').fill('λόγος e שלום');
+  await fresh.getByLabel('Referências bíblicas').fill('João 1:1');
+  await fresh.getByRole('button', {name:'Salvar lição', exact:true}).click();
+  await expect.poll(() => fresh.evaluate(() => JSON.parse(localStorage.getItem('ebd-v1') ?? '[]').length)).toBe(2);
+  const beforePrint = await fresh.evaluate(() => localStorage.getItem('ebd-v1'));
+  const selected = fresh.getByRole('listitem').filter({hasText:'Unicode fictício'});
+  await selected.getByRole('button', {name:'Imprimir / salvar PDF', exact:true}).click();
+  await fresh.evaluate(() => document.fonts.ready);
+  const printDir = await mkdtemp(join(tmpdir(), 'ebd-print-'));
+  try {
+    const path = join(printDir, 'unicode.pdf');
+    await fresh.pdf({path, preferCSSPageSize:true});
+    const text = execFileSync('pdftotext',[path,'-'], {encoding:'utf8'});
+    assert.ok(text.includes('λόγος'));
+    assert.match(text,/שלום|םולש/u);
+    assert.ok(!text.includes('Lição fictícia do pacote'));
+    assert.ok(!text.includes('Abrir impressão'));
+    assert.equal(await fresh.evaluate(() => localStorage.getItem('ebd-v1')), beforePrint);
+  } finally {
+    await rm(printDir, {recursive:true, force:true});
+  }
   assert.deepEqual(unexpected, []);
-  console.log('Pacote local: cadastro, reload, PDF, backup, restauração em perfil novo; nenhuma requisição externa.');
+  console.log('Pacote local: cadastro, reload, PDF direto e impressão Unicode, backup, restauração em perfil novo; nenhuma requisição externa.');
 } finally {
   await browser.close();
 }

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Próxima versão
+
+- Prévia A4 e impressão Unicode pelo navegador, limitada à lição escolhida, sem alterar dados nem remover o download direto.
+
 ## 1.0.2
 
 - Substituição de jsPDF por PDF-lib com download direto, acentos, paginação A4 e quebra de palavras extensas.
