@@ -102,9 +102,11 @@ test('restaura armazenamento ilegível apenas quando há lição a importar', as
   expect(await page.evaluate(() => localStorage.getItem('ebd-v1'))).toBe('fixture-invalida');
   await page.evaluate(() => window.releaseRestoreLock());
   // The old corrupt value is expected until the exclusive lock is acquired.
-  // Poll the bytes first; only decode after the write is observable.
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('ebd-v1')))
-    .not.toBe('fixture-invalida');
+  // The corrupt bytes are not valid JSON until the confirmed write completes.
+  await expect.poll(() => page.evaluate(() => {
+    try { return JSON.parse(localStorage.getItem('ebd-v1') ?? 'null'); }
+    catch { return null; }
+  })).toEqual([local]);
   const restored = await page.evaluate(() => localStorage.getItem('ebd-v1'));
   expect(JSON.parse(restored)).toEqual([local]);
   await expect(page.getByText(/Os dados ilegíveis foram substituídos pelas lições do backup/)).toBeVisible();

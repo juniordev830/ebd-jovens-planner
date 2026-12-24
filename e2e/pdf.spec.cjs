@@ -1,6 +1,7 @@
 const fs = require('node:fs/promises');
 const { execFileSync } = require('node:child_process');
 const { test, expect } = require('@playwright/test');
+const { saveAndWait } = require('./persistence.cjs');
 
 test('baixa um PDF da lição criada localmente sem modificar o armazenamento', async ({ page }) => {
   await page.route('**/archive-api/**', route => route.abort());
@@ -9,9 +10,8 @@ test('baixa um PDF da lição criada localmente sem modificar o armazenamento', 
   await page.getByLabel('Tema', { exact: true }).fill('Tema demonstrativo');
   await page.getByLabel('Objetivos pedagógicos').fill('Objetivo ficticio para conferencia');
   await page.getByLabel('Referências bíblicas').fill('João 15:1');
-  await page.getByRole('button', { name: 'Salvar lição', exact: true }).click();
+  const stored = await saveAndWait(page);
   await expect(page.getByText('Lição salva.', { exact: true })).toBeVisible();
-  const stored = await page.evaluate(() => localStorage.getItem('ebd-v1'));
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Baixar PDF', exact: true }).click(),
