@@ -38,7 +38,10 @@ test('imprime somente a lição selecionada, inclusive grego e hebraico, sem alt
   const stored = await saveAndWait(page);
   await page.getByRole('button', {name:'Nova lição', exact:true}).click();
   await page.getByLabel('Título', {exact:true}).fill('Rascunho privado não impresso');
-  await page.getByRole('button', {name:'Imprimir / salvar PDF', exact:true}).click();
+  const trigger = page.getByRole('button', {name:'Imprimir / salvar PDF', exact:true});
+  await trigger.focus();
+  await trigger.press('Enter');
+  await expect(page.getByRole('button', {name:'Abrir impressão', exact:true})).toBeFocused();
   await expect(page.getByRole('heading', {name:'Lição Unicode fictícia', exact:true})).toBeVisible();
   await page.evaluate(() => {window.print = () => {window.printInvoked = true;};});
   await page.getByRole('button', {name:'Abrir impressão', exact:true}).click();
@@ -56,4 +59,5 @@ test('imprime somente a lição selecionada, inclusive grego e hebraico, sem alt
   expect(await page.evaluate(() => localStorage.getItem('ebd-v1'))).toBe(stored);
   await page.getByRole('button', {name:'Voltar ao planejamento', exact:true}).click();
   await expect(page.getByLabel('Título', {exact:true})).toHaveValue('Rascunho privado não impresso');
+  await expect(trigger).toBeFocused();
 });
