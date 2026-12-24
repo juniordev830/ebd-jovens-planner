@@ -69,7 +69,9 @@ test('restaura armazenamento ilegível apenas quando há lição a importar', as
     return url.origin === origin && !url.pathname.startsWith('/api/')
       ? route.continue() : route.abort();
   });
-  await page.addInitScript(() => localStorage.setItem('ebd-v1', 'fixture-invalida'));
+  await page.addInitScript(() => {
+    if (localStorage.getItem('ebd-v1') === null) localStorage.setItem('ebd-v1', 'fixture-invalida');
+  });
   await page.goto('/');
   const input = page.getByLabel('Arquivo de backup');
   const file = lessons => ({
@@ -84,9 +86,31 @@ test('restaura armazenamento ilegível apenas quando há lição a importar', as
   await input.setInputFiles(file([local]));
   await expect(page.getByText(/Importar substitui os dados locais/)).toBeVisible();
   await expect(page.getByText('As lições locais existentes serão mantidas.')).toHaveCount(0);
+  // Simulate another operation owning the same lock while the import is queued.
+  await page.evaluate(async () => {
+    await new Promise(resolve => {
+      void navigator.locks.request('ebd-jovens-planner:storage:ebd-v1', async () => {
+        const gate = new Promise(release => { window.releaseRestoreLock = release; });
+        resolve();
+        await gate;
+      });
+    });
+  });
   await page.getByRole('button', { name: 'Importar lições' }).click();
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('ebd-v1'))))
-    .toEqual([local]);
+  await expect.poll(() => page.evaluate(async () => (await navigator.locks.query()).pending.some(
+    lock => lock.name === 'ebd-jovens-planner:storage:ebd-v1'))).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('ebd-v1'))).toBe('fixture-invalida');
+  await page.evaluate(() => window.releaseRestoreLock());
+  // The old corrupt value is expected until the exclusive lock is acquired.
+  // Poll the bytes first; only decode after the write is observable.
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('ebd-v1')))
+    .not.toBe('fixture-invalida');
+  const restored = await page.evaluate(() => localStorage.getItem('ebd-v1'));
+  expect(JSON.parse(restored)).toEqual([local]);
   await expect(page.getByText(/Os dados ilegíveis foram substituídos pelas lições do backup/)).toBeVisible();
   await expect(page.getByText(/As lições locais foram mantidas/)).toHaveCount(0);
+  await page.reload();
+  expect(await page.evaluate(() => localStorage.getItem('ebd-v1'))).toBe(restored);
+  await page.getByLabel('Filtrar trimestre').selectOption(local.quarter);
+  await expect(page.getByText(local.title, { exact: true })).toBeVisible();
 });
