@@ -9,6 +9,7 @@ Cadastro de lições, trimestre, objetivos, referências, divisão de tempo, que
 ```mermaid
 flowchart TD
     subgraph navegador["Navegador · funcionamento local"]
+        Pacote("Build local e ZIP com licenças<br/>package_local.py")
         Formulario("Cadastro e filtros<br/>App.tsx")
         Regras("Validação e duração<br/>lesson.ts")
         Local("Persistência com Web Locks<br/>storage.ts")
@@ -20,6 +21,7 @@ flowchart TD
         Api("API de lições · Laravel")
         Banco("SQLite ou PostgreSQL")
     end
+    Pacote -->|"serve app em loopback"| Formulario
     Formulario -->|"valida"| Regras
     Formulario -->|"lê; grava apenas com bloqueio"| Local
     Formulario -->|"exporta ou restaura"| Arquivos
@@ -30,7 +32,7 @@ flowchart TD
     classDef ui fill:#e8e5fb,stroke:#594a91,color:#221c41
     classDef dados fill:#e4f3e8,stroke:#42764e,color:#183b24
     classDef servidor fill:#e3edf8,stroke:#426a99,color:#173451
-    class Formulario,Regras,Painel ui
+    class Pacote,Formulario,Regras,Painel ui
     class Local,Arquivos,Banco dados
     class Cliente,Api servidor
 ```
@@ -59,6 +61,35 @@ Abra o endereço local informado pelo Vite. Para conferir o projeto:
 npm test
 npm run build
 ```
+
+## Candidato de instalação local (ZIP)
+
+Para preparar uma cópia estática de avaliação, use Node.js 24, npm e Python 3:
+
+```bash
+npm ci
+npm run build
+python3 scripts/package_local.py ebd-jovens-local.zip
+```
+
+O script confere as versões instaladas das dependências de execução com o lock,
+reúne os textos de licença (incluindo MIT, DM Sans/OFL e Vite, cujo código
+de polyfill pode integrar o build) e empacota apenas os
+assets do build, instruções e avisos. Não inclui o repositório, `.env`, lições,
+backups, dados pessoais ou servidor Laravel, nem sobrescreve ZIP existente.
+A gravação usa temporário na pasta de destino e link exclusivo após fechamento e
+fsync; requer filesystem local com suporte a hard links e falha sem sobrescrever
+o destino caso não haja suporte. O ZIP candidato tem ordem, permissões e timestamps fixos; o CI compara dois
+builds e verifica uma extração limpa no Chromium. Não é um release publicado.
+
+Depois de extrair em pasta nova, use `python3 -m http.server 8765 --bind 127.0.0.1 --directory app`
+(no Windows, `py -3`), abra `http://127.0.0.1:8765` em navegador com Web Locks e
+consulte [as instruções locais](docs/INSTALACAO-LOCAL.txt). Não há necessidade de
+Node ou internet para executar a cópia. O armazenamento pertence ao endereço,
+porta e perfil de navegador; exporte JSON antes de migrar instâncias. O arquivo
+Laravel não faz parte desta distribuição. Antes da distribuição comercial,
+revise os textos e as obrigações de todas as licenças aplicáveis; o pacote não
+inclui revistas ou material da CPAD/SBB.
 
 ## Exemplo de uso
 

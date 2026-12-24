@@ -1,0 +1,18 @@
+Planejador EBD Jovens — candidato local v1.0
+
+1. Extraia o ZIP em uma pasta nova. Preserve LICENSE e licenses/ com o pacote.
+2. Com Python 3 instalado, nessa pasta execute:
+   python3 -m http.server 8765 --bind 127.0.0.1 --directory app
+   No Windows, use py -3 no lugar de python3, se necessário.
+3. Abra http://127.0.0.1:8765 em navegador compatível com Web Locks.
+   Não use file://, nem exponha o servidor à rede. Não precisa de Node ou internet.
+4. Crie uma lição fictícia e salve. Faça backup JSON antes de atualizar ou mover
+   para outro navegador. Importe o backup pelo formulário da nova instalação.
+5. Termine o servidor com Ctrl+C. Reabra usando o mesmo endereço, porta e
+   perfil: o armazenamento pertence à origem e ao navegador, não à pasta ZIP.
+
+O painel de arquivo Laravel é opcional, não funciona nesta instalação isolada.
+O PDF é leitura, não backup. Sem CPAD, SBB ou lições reais no pacote. Não há
+sincronização, autenticação de usuários ou garantia de recuperação automática.
+Os textos de licença acompanham o candidato; consulte também as condições
+aplicáveis aos componentes antes de redistribuição comercial.
