@@ -1,5 +1,6 @@
 """Package the built local-only browser app, without user files or source tree."""
 import argparse
+import hashlib
 import json
 import os
 import tempfile
@@ -36,6 +37,12 @@ def package(root: Path, target: Path) -> None:
     include('LICENSE', root / 'LICENSE')
     include('licenses/DM-Sans-LICENSE.txt', root / 'src/assets/DM-Sans-LICENSE.txt')
     lock = json.loads((root / 'package-lock.json').read_text(encoding='utf-8'))
+    version = json.loads((root / 'package.json').read_text(encoding='utf-8'))['version']
+    if (not isinstance(version, str) or not re.fullmatch(r'\d+\.\d+\.\d+', version)
+            or lock.get('version') != version or lock['packages']['']['version'] != version):
+        raise ValueError('Versão do projeto difere do lock ou é inválida.')
+    files['VERSION.txt'] = (version + '\n').encode('ascii')
+    include('CHANGELOG.md', root / 'CHANGELOG.md')
     inventory = []
     for name, meta in sorted(lock['packages'].items()):
         if not name or (meta.get('dev') and name != 'node_modules/vite'):
@@ -54,6 +61,9 @@ def package(root: Path, target: Path) -> None:
         inventory.append(f"{name}: {meta['version']} — {meta.get('license', 'consulte o texto incluído')}")
     files['licenses/DEPENDENCIAS.txt'] = ('\n'.join(inventory) + '\n').encode('utf-8')
     include('LEIA-ME.txt', root / 'docs/INSTALACAO-LOCAL.txt')
+    files['SHA256SUMS'] = ''.join(
+        f'{hashlib.sha256(data).hexdigest()}  {name}\n' for name, data in sorted(files.items())
+    ).encode('utf-8')
     # Publish only after the ZIP is closed and flushed. The hard link is
     # exclusive: an existing destination cannot be modified or overwritten.
     # A filesystem without hard links fails closed rather than exposing a

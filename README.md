@@ -62,7 +62,7 @@ npm test
 npm run build
 ```
 
-## Candidato de instalação local (ZIP)
+## Candidato de instalação local (ZIP) — v1.0.1
 
 Para preparar uma cópia estática de avaliação, use Node.js 24, npm e Python 3:
 
@@ -75,7 +75,9 @@ python3 scripts/package_local.py ebd-jovens-local.zip
 O script confere as versões instaladas das dependências de execução com o lock,
 reúne os textos de licença (incluindo MIT, DM Sans/OFL e Vite, cujo código
 de polyfill pode integrar o build) e empacota apenas os
-assets do build, instruções e avisos. Não inclui o repositório, `.env`, lições,
+assets do build, instruções, histórico, `VERSION.txt` e um manifesto `SHA256SUMS`
+para conferência dos arquivos extraídos. O build preserva os comentários legais
+reconhecidos pelo minificador. Não inclui o repositório, `.env`, lições,
 backups, dados pessoais ou servidor Laravel, nem sobrescreve ZIP existente.
 A gravação usa temporário na pasta de destino e link exclusivo após fechamento e
 fsync; requer filesystem local com suporte a hard links e falha sem sobrescrever
@@ -89,7 +91,10 @@ Node ou internet para executar a cópia. O armazenamento pertence ao endereço,
 porta e perfil de navegador; exporte JSON antes de migrar instâncias. O arquivo
 Laravel não faz parte desta distribuição. Antes da distribuição comercial,
 revise os textos e as obrigações de todas as licenças aplicáveis; o pacote não
-inclui revistas ou material da CPAD/SBB.
+inclui revistas ou material da CPAD/SBB. A revisão identificou uma pendência
+de direitos de redistribuição em um componente incorporado no jsPDF; consulte
+[fontes e licenças](docs/FONTES.md) antes de distribuir. Consulte também
+o [histórico de versões](CHANGELOG.md).
 
 ## Exemplo de uso
 
