@@ -23,9 +23,11 @@ export default function App() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [exporting, setExporting] = useState(false);
+  const [pdfError, setPdfError] = useState<{ lessonId: string; message: string } | null>(null);
   const [printLesson, setPrintLesson] = useState<Lesson | null>(null);
-  const printTitle = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (printLesson) printTitle.current?.focus(); }, [printLesson]);
+  const printAction = useRef<HTMLButtonElement>(null);
+  const printTrigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => { if (printLesson) printAction.current?.focus(); }, [printLesson]);
   const [removeId, setRemoveId] = useState('');
   const [pendingBackup, setPendingBackup] = useState<Lesson[] | null>(null);
   const [backupError, setBackupError] = useState('');
@@ -65,13 +67,14 @@ export default function App() {
     const saved = { ...draft, title: draft.title.trim(), theme: draft.theme.trim(), id: draft.id || crypto.randomUUID() };
     setLessons(previous => [...previous.filter(lesson => lesson.id !== saved.id), saved]);
     setDraft(saved);
+    setPdfError(previous => previous?.lessonId === saved.id ? null : previous);
     setQuarter(saved.quarter);
     setMessage('Lição salva.');
   }
 
   async function exportPdf(lesson: Lesson) {
     setExporting(true);
-    setError('');
+    setPdfError(null);
     try {
       const { createLessonPdf } = await import('./pdf.ts');
       const bytes = await createLessonPdf(lesson);
@@ -83,9 +86,9 @@ export default function App() {
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (error) {
-      setError(error instanceof Error && error.message === 'PDF_UNSUPPORTED_TEXT'
+      setPdfError({ lessonId: lesson.id, message: error instanceof Error && error.message === 'PDF_UNSUPPORTED_TEXT'
         ? 'O download direto não suporta alguns caracteres desta lição. Use Imprimir / salvar PDF para conferir o texto no navegador ou exporte o backup JSON.'
-        : 'Não foi possível gerar o PDF. Tente novamente.');
+        : 'Não foi possível gerar o PDF. Tente novamente.' });
     } finally {
       setExporting(false);
     }
@@ -155,16 +158,21 @@ export default function App() {
       <p>Confira a lição antes de imprimir ou escolher “Salvar como PDF” no navegador.
         A aparência e os caracteres disponíveis dependem das fontes instaladas. O backup JSON preserva o texto integral.</p>
       <div className="row">
-        <button type="button" className="primary" onClick={() => window.print()}>Abrir impressão</button>
+        <button type="button" className="primary" ref={printAction} onClick={() => window.print()}>Abrir impressão</button>
         <button type="button" onClick={() => {
           setPrintLesson(null);
-          requestAnimationFrame(() => document.getElementById('licoes')?.focus());
+          requestAnimationFrame(() => {
+            const trigger = printTrigger.current;
+            if (trigger?.isConnected) trigger.focus();
+            else document.getElementById('licoes')?.focus();
+            printTrigger.current = null;
+          });
         }}>Voltar ao planejamento</button>
       </div>
     </div>
     <article className="print-sheet" lang="pt-BR">
       <p>Escola Bíblica Dominical · Jovens</p>
-      <h2 id="print-title" tabIndex={-1} ref={printTitle} dir="auto">{printLesson.title}</h2>
+      <h2 id="print-title" dir="auto">{printLesson.title}</h2>
       {printSections(printLesson).map(([heading, value]) => <section key={heading}>
         <h3>{heading}</h3>
         <p dir="auto">{value}</p>
@@ -276,7 +284,7 @@ export default function App() {
           <div className="row">
             <button onClick={() => edit(lesson)}>Editar</button>
             <button disabled={exporting} onClick={() => void exportPdf(lesson)}>{exporting ? 'Gerando…' : 'Baixar PDF'}</button>
-            <button type="button" onClick={() => setPrintLesson(lesson)}>Imprimir / salvar PDF</button>
+            <button type="button" onClick={event => { printTrigger.current = event.currentTarget; setPrintLesson(lesson); }}>Imprimir / salvar PDF</button>
             {removeId === lesson.id ? <>
               <button className="danger" onClick={() => {
                 setLessons(previous => previous.filter(item => item.id !== lesson.id));
@@ -287,6 +295,7 @@ export default function App() {
               <button onClick={() => setRemoveId('')}>Cancelar</button>
             </> : <button className="quiet danger" onClick={() => setRemoveId(lesson.id)}>Excluir</button>}
           </div>
+          {pdfError?.lessonId === lesson.id && <p className="error" role="alert">{pdfError.message}</p>}
         </li>)}</ul>
       </section>
     </aside>

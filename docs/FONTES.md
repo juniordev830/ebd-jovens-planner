@@ -41,3 +41,11 @@ sem adicionar novas dependências ou fontes ao ZIP. Grego e hebraico foram
 validados em Chromium/Linux com extração independente de texto; confira os
 glifos na sua plataforma. Isso não elimina a pendência de redistribuição dos
 AFM no download direto. Use o backup JSON para preservar o texto integral. Não há publicação comercial nem parecer jurídico.
+
+A revisão de usabilidade preserva o download direto e a prévia: o lock
+continua incluindo PDF-lib e as métricas AFM em @pdf-lib/standard-fonts.
+O pacote de teste mantém os avisos, mas essa presença não resolve por si
+só a condição de redistribuição comercial. Não substituímos a geração
+de PDF textual pelo diálogo de impressão. Uma alternativa deve eliminar
+as métricas do bundle comprovadamente e manter a extração do texto,
+metadados, paginação A4 e preservação de dados antes da troca.

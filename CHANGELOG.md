@@ -2,6 +2,8 @@
 
 ## Próxima versão
 
+- Erros do PDF direto no cartão da lição, foco de teclado na impressão e retorno ao botão que abriu a prévia. Teste de distribuição responsivo, privacidade, carregamento sob demanda e benchmark no navegador.
+
 - Prévia A4 e impressão Unicode pelo navegador, limitada à lição escolhida, sem alterar dados nem remover o download direto.
 
 ## 1.0.2

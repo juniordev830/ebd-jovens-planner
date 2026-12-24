@@ -100,7 +100,7 @@ acentos portugueses e paginação automática no download direto. A opção
 **Imprimir / salvar PDF** abre uma prévia A4 de apenas uma lição, usando as
 fontes Unicode do navegador e sistema (grego e hebraico verificados em
 Chromium/Linux; outros caracteres e plataformas dependem das fontes instaladas).
-Confira a prévia e escolha “Salvar como PDF” no diálogo do navegador. Guarde
+Confira a prévia e escolha “Salvar como PDF” no diálogo do navegador. O teclado recebe foco na ação de impressão e, ao voltar, retorna ao botão da lição selecionada; erros do download direto aparecem junto à lição, não no formulário de edição. Guarde
 o texto integral no backup JSON; a impressão não altera o cadastro. Consulte
 [fontes e licenças](docs/FONTES.md) antes de distribuir. Consulte também
 o [histórico de versões](CHANGELOG.md).
@@ -129,6 +129,22 @@ ou perder alterações no formulário da lição.
 Em **Lições do trimestre**, busque por título, tema ou referência bíblica, sem distinguir acentos ou maiúsculas, e combine a busca com o filtro de planejadas ou ministradas. Todos os termos precisam aparecer, mas podem estar em campos diferentes e em qualquer ordem. Os filtros não alteram o acompanhamento nem o backup completo do trimestre. Use **Baixar backup das lições exibidas** para guardar apenas os resultados filtrados em um JSON que pode ser importado novamente.
 
 Em **Backup das lições**, baixe um JSON com todos os trimestres ou use **Baixar backup do trimestre** para exportar só o trimestre selecionado em **Acompanhamento**. Em outro navegador, selecione o arquivo, confira quantas lições serão adicionadas e clique em **Importar lições**. A importação preserva as lições com IDs que já existem. A prévia e a confirmação distinguem lições novas, idênticas e em conflito (mesmo ID com conteúdo diferente). As lições locais são mantidas e não há gravação se nenhuma lição for nova. Use um backup JSON em UTF-8 válido de até 5 MiB (5.242.880 bytes); arquivos inválidos são rejeitados antes de salvar qualquer lição.
+
+## Verificação de usabilidade e desempenho local
+
+O teste de instalação limpa em `scripts/smoke-local.mjs` executa o fluxo
+real em Chromium/Linux a partir do ZIP extraído, sem chamadas externas.
+Verifica o carregamento sob demanda do módulo PDF, foco de teclado na prévia
+e retorno à ação original, alerta de exportação na lição correta, ausência de
+overflow horizontal em 320, 390, 768 e 1440 px (incluindo prévia), conteúdo
+PDF e impressão Unicode sem o rascunho, backup e restauração.
+O teste mede a recarga e filtragem de 13 lições sintéticas (trimestre típico)
+e 120 lições (estresse), cinco repetições cada, sem alterar os dados.
+Resultados locais em Chromium/Linux, Node 24.24.0, navegador a 390 px:
+medianas de recarga/filtro 64,1/17,5 ms (13) e 121,1/46,7 ms (120);
+gravação 153,9 ms e download PDF multipágina 104,7 ms numa execução.
+Os valores incluem espera da interface pelo Playwright e variam por hardware;
+não são SLA nem certificação WCAG ou teste em aparelho físico.
 
 ## Limitações
 
