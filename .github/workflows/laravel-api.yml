@@ -98,3 +98,19 @@ jobs:
       - run: composer install --working-dir=laravel --no-interaction --prefer-dist
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Empacotar candidato local e testar instalação limpa
+        run: |
+          python3 -m unittest discover -s tests -p 'test_package_local.py' -v
+          npm run build
+          python3 scripts/package_local.py "$RUNNER_TEMP/ebd-first.zip"
+          npm run build
+          python3 scripts/package_local.py "$RUNNER_TEMP/ebd-second.zip"
+          cmp "$RUNNER_TEMP/ebd-first.zip" "$RUNNER_TEMP/ebd-second.zip"
+          sha256sum "$RUNNER_TEMP/ebd-first.zip"
+          python3 -m zipfile -t "$RUNNER_TEMP/ebd-first.zip"
+          python3 -m zipfile -e "$RUNNER_TEMP/ebd-first.zip" "$RUNNER_TEMP/ebd-local"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/ebd-local/app" >/tmp/ebd-local.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8765/ -o /dev/null
+          node scripts/smoke-local.mjs http://127.0.0.1:8765
