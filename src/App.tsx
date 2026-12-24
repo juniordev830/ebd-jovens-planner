@@ -12,7 +12,7 @@ const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(value =
 const quarterLabel = (code: string) => Number(code.slice(5)) + 'º trimestre de ' + code.slice(0, 4);
 
 export default function App() {
-  const [lessons, setLessons, storageError, storageBlocked, restoreStorage] =
+  const [lessons, setLessons, storageError, storageBlocked, restoreStorage, storageSaving] =
     useLocalState<Lesson[]>('ebd-v1', [], parseStoredLessons);
   const [quarter, setQuarter] = useState(thisQuarter);
   const [lessonQuery, setLessonQuery] = useState('');
@@ -163,7 +163,7 @@ export default function App() {
         <label>Perguntas para discussão<textarea maxLength={4000} value={draft.questions} onChange={e => change('questions', e.target.value)} /></label>
         <label className="check"><input type="checkbox" checked={draft.taught} onChange={e => change('taught', e.target.checked)} /> Aula ministrada</label>
         {(error || storageError) && <p className="error" role="alert">{error || storageError}</p>}
-        {message && <p role="status">{storageError ? 'Lição atualizada nesta sessão.' : message}</p>}
+        {message && <p role="status">{storageError ? 'Lição atualizada nesta sessão.' : storageSaving ? 'Aguardando armazenamento local…' : message}</p>}
         <button className="primary">Salvar lição</button>
       </form>
     </section>
@@ -199,7 +199,7 @@ export default function App() {
           </div>
         </>}
         {backupError && <p role="alert" className="error">{backupError}</p>}
-        {backupMessage && <p role="status">{storageError ? backupMessage + ' Confira o aviso sobre o armazenamento local.' : backupMessage}</p>}
+        {backupMessage && <p role="status">{storageError ? backupMessage + ' Confira o aviso sobre o armazenamento local.' : storageSaving ? backupMessage + ' Aguardando armazenamento local…' : backupMessage}</p>}
       </section>
       <section className="panel stack" id="licoes" tabIndex={-1}>
         <h2>Lições do trimestre</h2>

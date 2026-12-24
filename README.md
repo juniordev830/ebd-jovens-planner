@@ -8,18 +8,37 @@ Cadastro de lições, trimestre, objetivos, referências, divisão de tempo, que
 
 ```mermaid
 flowchart TD
-    Formulario["App.tsx · cadastro e filtros"] --> Regras["lesson.ts · validação e duração"]
-    Formulario --> Local["storage.ts · armazenamento no navegador"]
-    Formulario --> Arquivos["backup.ts e pdf.ts · arquivos locais"]
-    Formulario --> Painel["ArchivePanel.tsx · arquivo opcional"]
-    Painel --> Cliente["archive.ts · chamadas com token"]
-    Cliente --> Api["Laravel · API de lições"]
-    Api --> Banco["SQLite ou PostgreSQL"]
+    subgraph navegador["Navegador · funcionamento local"]
+        Formulario("Cadastro e filtros<br/>App.tsx")
+        Regras("Validação e duração<br/>lesson.ts")
+        Local("Persistência coordenada<br/>storage.ts")
+        Arquivos("Backup JSON e PDF<br/>backup.ts · pdf.ts")
+        Painel("Arquivo opcional<br/>ArchivePanel.tsx")
+        Cliente("Cliente com token<br/>archive.ts")
+    end
+    subgraph arquivo["Servidor opcional · loopback"]
+        Api("API de lições · Laravel")
+        Banco("SQLite ou PostgreSQL")
+    end
+    Formulario -->|"valida"| Regras
+    Formulario -->|"grava e lê"| Local
+    Formulario -->|"exporta ou restaura"| Arquivos
+    Formulario -->|"seleciona lição"| Painel
+    Painel -->|"solicita cópia manualmente"| Cliente
+    Cliente -->|"HTTP autenticado"| Api
+    Api -->|"consulta/grava por revisão"| Banco
+    classDef ui fill:#e8e5fb,stroke:#594a91,color:#221c41
+    classDef dados fill:#e4f3e8,stroke:#42764e,color:#183b24
+    classDef servidor fill:#e3edf8,stroke:#426a99,color:#173451
+    class Formulario,Regras,Painel ui
+    class Local,Arquivos,Banco dados
+    class Cliente,Api servidor
 ```
 
 O [formulário](src/App.tsx) funciona direto no navegador e guarda as lições
-no [armazenamento local](src/storage.ts). PDF e backup JSON são arquivos
-distintos. O [arquivo Laravel](laravel/README.md) é opcional e só recebe
+no [armazenamento local](src/storage.ts). A [validação](src/lesson.ts)
+confere os campos e o tempo. [PDF](src/pdf.ts) e [backup JSON](src/backup.ts)
+são arquivos distintos. O [arquivo Laravel](laravel/README.md) é opcional e só recebe
 dados quando usado pelo painel, por meio da [API autenticada](src/archive.ts).
 
 ## Como executar
@@ -74,11 +93,18 @@ As lições são criadas pelo professor. Não há reprodução de revistas ou li
 
 A interface usa React e TypeScript, com Vite para desenvolvimento e build. A lógica do domínio fica em módulos de `src/`, separados da interface, e os testes em `tests/`. As lições do modo local ficam no armazenamento do navegador. A API opcional de arquivo está em `laravel/`; o app só envia uma lição quando o professor usa o painel de arquivo.
 
-As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do código está em [LICENSE](LICENSE). O fluxo em `.github/workflows/ci.yml` executa testes e build em pushes e pull requests.
+As fontes e licenças estão em [docs/FONTES.md](docs/FONTES.md). A licença do código está em [LICENSE](LICENSE). O fluxo em [ci.yml](.github/workflows/ci.yml) executa testes e build em pushes e pull requests;
+[laravel-api.yml](.github/workflows/laravel-api.yml) testa o servidor em SQLite e PostgreSQL
+e os percursos de uso no Chromium, incluindo o modo local.
 
-Se outra aba alterar o armazenamento antes de você salvar, o planejador preserva
-a versão gravada. A aba desatualizada exibe um aviso e mantém as próprias
-alterações apenas nesta sessão. Baixe um backup dessa aba antes de recarregar.
+Em navegadores com Web Locks, as gravações do planejador aguardam um bloqueio
+exclusivo por origem e chave antes de comparar e salvar o estado. O app indica
+quando está aguardando armazenamento local. Se outra aba já alterou o arquivo
+local, a aba desatualizada exibe um aviso, preserva a versão gravada e mantém as
+próprias alterações apenas nesta sessão. Baixe um backup antes de recarregar.
+Em navegadores sem Web Locks, permanece a comparação de versões antes da
+gravação, sem garantia de serialização de gravações simultâneas. O bloqueio
+coordena somente abas que executam esta versão do planejador.
 
 ## Código e roteiro de estudo
 
