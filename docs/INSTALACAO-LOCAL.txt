@@ -1,6 +1,9 @@
-Planejador EBD Jovens — candidato local v1.0
+Planejador EBD Jovens — candidato local v1.0.1
 
 1. Extraia o ZIP em uma pasta nova. Preserve LICENSE e licenses/ com o pacote.
+   VERSION.txt identifica a versão; SHA256SUMS permite conferir os arquivos
+   extraídos com sha256sum -c SHA256SUMS no Linux (ou ferramenta equivalente).
+   A soma detecta corrupção, mas não autentica a origem do pacote.
 2. Com Python 3 instalado, nessa pasta execute:
    python3 -m http.server 8765 --bind 127.0.0.1 --directory app
    No Windows, use py -3 no lugar de python3, se necessário.
@@ -8,6 +11,9 @@ Planejador EBD Jovens — candidato local v1.0
    Não use file://, nem exponha o servidor à rede. Não precisa de Node ou internet.
 4. Crie uma lição fictícia e salve. Faça backup JSON antes de atualizar ou mover
    para outro navegador. Importe o backup pelo formulário da nova instalação.
+   Guarde a pasta anterior e o backup separado. Para reverter, pare o servidor,
+   abra a pasta anterior no mesmo endereço e porta, verifique as lições antes
+   de importar. Não apague os dados existentes para trocar de versão.
 5. Termine o servidor com Ctrl+C. Reabra usando o mesmo endereço, porta e
    perfil: o armazenamento pertence à origem e ao navegador, não à pasta ZIP.
 
@@ -16,3 +22,9 @@ O PDF é leitura, não backup. Sem CPAD, SBB ou lições reais no pacote. Não h
 sincronização, autenticação de usuários ou garantia de recuperação automática.
 Os textos de licença acompanham o candidato; consulte também as condições
 aplicáveis aos componentes antes de redistribuição comercial.
+
+Validação automatizada: Chromium em Linux; o comando de instalação para
+Windows é fornecido, mas não há teste físico nesse sistema ou em dispositivos
+móveis. Não há serviço de suporte, garantia comercial ou release publicado.
+Distribuição comercial pendente de esclarecimento de direitos incorporados
+no jsPDF (https://github.com/parallax/jsPDF/issues/4033).

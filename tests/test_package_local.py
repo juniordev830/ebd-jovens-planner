@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -19,11 +20,12 @@ class PackageTests(unittest.TestCase):
             'dist/index.html': 'demo', 'dist/assets/index-abc.js': 'js',
             'dist/assets/font-abc.woff2': 'font', 'LICENSE': 'MIT',
             'src/assets/DM-Sans-LICENSE.txt': 'OFL', 'docs/INSTALACAO-LOCAL.txt': 'readme',
+            'CHANGELOG.md': 'changelog', 'package.json': '{"version":"1.0.1"}',
             'node_modules/demo/LICENSE': 'demo license',
             'node_modules/demo/package.json': json.dumps({'version': '1.2.3'}),
             'node_modules/vite/LICENSE.md': 'Vite license',
             'node_modules/vite/package.json': json.dumps({'version': '7.0.0'}),
-            'package-lock.json': json.dumps({'packages': {'node_modules/demo': {'version': '1.2.3', 'license': 'MIT'},
+            'package-lock.json': json.dumps({'version': '1.0.1', 'packages': {'': {'version': '1.0.1'}, 'node_modules/demo': {'version': '1.2.3', 'license': 'MIT'},
                 'node_modules/vite': {'version': '7.0.0', 'dev': True, 'license': 'MIT'}}}),
             '.env': 'private', 'backup.json': 'private data',
         }.items():
@@ -41,7 +43,12 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(set(z.namelist()), {'app/index.html', 'app/assets/index-abc.js',
                 'app/assets/font-abc.woff2', 'LICENSE', 'licenses/DM-Sans-LICENSE.txt',
                 'licenses/DEPENDENCIAS.txt', 'licenses/node_modules/demo/LICENSE',
-                'licenses/node_modules/vite/LICENSE.md', 'LEIA-ME.txt'})
+                'licenses/node_modules/vite/LICENSE.md', 'LEIA-ME.txt', 'CHANGELOG.md', 'VERSION.txt', 'SHA256SUMS'})
+            self.assertEqual(z.read('VERSION.txt'), b'1.0.1\n')
+            manifest = dict((name, digest) for digest, name in (line.split('  ', 1) for line in z.read('SHA256SUMS').decode().splitlines()))
+            self.assertEqual(set(manifest), set(z.namelist()) - {'SHA256SUMS'})
+            for name, digest in manifest.items():
+                self.assertEqual(hashlib.sha256(z.read(name)).hexdigest(), digest)
         with self.assertRaises(FileExistsError):
             package(self.root, first)
 
@@ -56,6 +63,12 @@ class PackageTests(unittest.TestCase):
             package(self.root, self.root / 'b.zip')
         self.assertFalse((self.root / 'a.zip').exists())
         self.assertFalse((self.root / 'b.zip').exists())
+
+    def test_version_mismatch_rejected(self):
+        (self.root / "package.json").write_text('{ "version": "1.0.2" }')
+        with self.assertRaisesRegex(ValueError, "Versão do projeto"):
+            package(self.root, self.root / "mismatch.zip")
+        self.assertFalse((self.root / "mismatch.zip").exists())
 
     def test_vite_notice_required_and_version_checked(self):
         p = self.root / 'node_modules/vite/package.json'
