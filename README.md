@@ -13,7 +13,7 @@ flowchart TD
         Formulario("Cadastro e filtros<br/>App.tsx")
         Regras("Validação e duração<br/>lesson.ts")
         Local("Persistência com Web Locks<br/>storage.ts")
-        Arquivos("Backup JSON e PDF-lib<br/>backup.ts · pdf.ts")
+        Arquivos("Backup JSON e PDF textual<br/>backup.ts · pdf.ts")
         Impressao("Prévia A4 / impressão do navegador<br/>App.tsx · style.css")
         Painel("Arquivo opcional<br/>ArchivePanel.tsx")
         Cliente("Cliente com token<br/>archive.ts")
@@ -66,7 +66,7 @@ npm test
 npm run build
 ```
 
-## Candidato de instalação local (ZIP) — v1.0.2
+## Candidato de instalação local (ZIP) — v1.0.3
 
 Para preparar uma cópia estática de avaliação, use Node.js 24, npm e Python 3:
 
@@ -95,8 +95,12 @@ Node ou internet para executar a cópia. O armazenamento pertence ao endereço,
 porta e perfil de navegador; exporte JSON antes de migrar instâncias. O arquivo
 Laravel não faz parte desta distribuição. Antes da distribuição comercial,
 revise os textos e as obrigações de todas as licenças aplicáveis; o pacote não
-inclui revistas ou material da CPAD/SBB. O PDF usa PDF-lib, com
-acentos portugueses e paginação automática no download direto. A opção
+inclui revistas ou material da CPAD/SBB. O PDF direto usa um gerador textual
+próprio, com fontes padrão Helvetica fornecidas pelo leitor PDF, acentos
+portugueses, quebra de palavras extensas e paginação automática A4. Não
+embute fonte nem tabela AFM. As margens conservadoras podem gerar linhas
+menores e mais páginas; confira a renderização dos glifos no leitor. A
+formatação textual difere da prévia; nem todo Unicode é representável. A opção
 **Imprimir / salvar PDF** abre uma prévia A4 de apenas uma lição, usando as
 fontes Unicode do navegador e sistema (grego e hebraico verificados em
 Chromium/Linux; outros caracteres e plataformas dependem das fontes instaladas).

@@ -279,11 +279,12 @@ export default function App() {
         }}>Limpar filtros</button>
         <p className={invalidLessonPeriod ? 'error' : 'muted'} role="status">{listMessage}</p>
         <button type="button" onClick={() => downloadBackup(visibleLessons, quarter, true)} disabled={!visibleLessons.length}>Baixar backup das lições exibidas</button>
+        {!!visibleLessons.length && <p className="muted" id="pdf-format">O PDF direto usa fontes padrão do leitor e margens conservadoras. Confira os glifos; para Unicode ou outra apresentação, use Imprimir / salvar PDF.</p>}
         <ul className="list">{visibleLessons.map(lesson => <li className="subtle stack" key={lesson.id}>
           <div><strong>{lesson.title}</strong><p className="muted">{lesson.date.split('-').reverse().join('/')} · {lesson.taught ? 'Ministrada' : 'Planejada'}</p></div>
           <div className="row">
             <button onClick={() => edit(lesson)}>Editar</button>
-            <button disabled={exporting} onClick={() => void exportPdf(lesson)}>{exporting ? 'Gerando…' : 'Baixar PDF'}</button>
+            <button aria-describedby="pdf-format" disabled={exporting} onClick={() => void exportPdf(lesson)}>{exporting ? 'Gerando…' : 'Baixar PDF'}</button>
             <button type="button" onClick={event => { printTrigger.current = event.currentTarget; setPrintLesson(lesson); }}>Imprimir / salvar PDF</button>
             {removeId === lesson.id ? <>
               <button className="danger" onClick={() => {

@@ -99,10 +99,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verificador PDF independente
         run: |
-          if ! command -v pdftotext || ! command -v pdfinfo; then
+          if ! command -v pdftotext || ! command -v pdfinfo || ! command -v pdffonts; then
             sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
           fi
           pdftotext -v
+          node scripts/check-pdf-layout.mjs
       - run: npm run test:e2e
       - name: Empacotar candidato local e testar instalação limpa
         run: |
@@ -116,11 +117,17 @@ jobs:
           python3 -m zipfile -t "$RUNNER_TEMP/ebd-first.zip"
           python3 -m zipfile -e "$RUNNER_TEMP/ebd-first.zip" "$RUNNER_TEMP/ebd-local"
           (cd "$RUNNER_TEMP/ebd-local" && sha256sum -c SHA256SUMS)
-          # Check preserved notices and absence of the removed dependency.
-          test -f "$RUNNER_TEMP/ebd-local/licenses/Adobe-AFM.txt"
-          test -f "$RUNNER_TEMP/ebd-local/licenses/node_modules/tslib/CopyrightNotice.txt"
-          test -f "$RUNNER_TEMP/ebd-local/licenses/node_modules/pdf-lib/LICENSE.md"
-          ! grep -Fq 'node_modules/jspdf' "$RUNNER_TEMP/ebd-local/licenses/DEPENDENCIAS.txt"
+          # Keep the actual required runtime notices and reject the historical PDF engines.
+          for name in react react-dom scheduler; do
+            test -f "$RUNNER_TEMP/ebd-local/licenses/node_modules/$name/LICENSE"
+          done
+          test -f "$RUNNER_TEMP/ebd-local/licenses/node_modules/vite/LICENSE.md"
+          test -f "$RUNNER_TEMP/ebd-local/licenses/DM-Sans-LICENSE.txt"
+          test ! -e "$RUNNER_TEMP/ebd-local/licenses/Adobe-AFM.txt"
+          if grep -E 'node_modules/(pdf-lib|@pdf-lib/|jspdf)' "$RUNNER_TEMP/ebd-local/licenses/DEPENDENCIAS.txt" package-lock.json; then
+            echo 'Motor PDF legado presente no lock ou inventário.' >&2
+            exit 1
+          fi
           python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/ebd-local/app" >/tmp/ebd-local.log 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT

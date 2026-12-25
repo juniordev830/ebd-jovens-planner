@@ -37,11 +37,11 @@ try {
   }
   await checkLayout(first);
   const fixture = {
-    title: 'Lição fictícia do pacote', theme: 'Tema fictício',
+    title: 'Lição fictícia do pacote', theme: 'Tema fictício (teste) \\ € — “fé”',
     quarter: await first.getByLabel('Trimestre', { exact: true }).inputValue(),
     date: await first.getByLabel('Data da aula').inputValue(),
     objectives: 'Objetivo fictício', references: 'João 15:1',
-    outline: Array.from({length:100}, (_,i)=>'Reflexão '+i+' — ação e fé.').join('\n'),
+    outline: ['LONGWORD'.repeat(50), 'Soft\u00adhyphen: café', ...Array.from({length:100}, (_,i)=>'Reflexão '+i+' — ação e fé.')].join('\n'),
     questions: 'Última questão: coração e bênção.',
     duration: 60, opening: 10, development: 25, discussion: 20, closing: 5, taught: false,
   };
@@ -74,9 +74,27 @@ try {
   assert.ok(pdfModules.length > 0, 'Módulo PDF carregado somente sob demanda');
   assert.match((await readFile(await pdf.path())).toString('latin1'), /^%PDF-/);
   const extracted = execFileSync('pdftotext', [await pdf.path(), '-'], {encoding:'utf8'});
-  for (const text of ['Lição fictícia do pacote','João 15:1','Reflexão 99 — ação e fé.','Última questão: coração e bênção.']) assert.ok(extracted.includes(text), text);
+  for (const text of ['Lição fictícia do pacote', fixture.theme, 'João 15:1', 'Reflexão 99 — ação e fé.', 'Última questão: coração e bênção.', 'Soft\u00adhyphen: café']) assert.ok(extracted.includes(text), text);
+  assert.ok(extracted.replace(/\s/g, '').includes('LONGWORD'.repeat(50)), 'Palavra extensa integral no PDF');
   const info = execFileSync('pdfinfo', [await pdf.path()], {encoding:'utf8'});
   assert.ok(Number(info.match(/^Pages:\s+(\d+)/m)?.[1]) > 1);
+  assert.match(info, /^Title:\s+Lição fictícia do pacote$/m);
+  assert.match(info, /^Subject:\s+Planejamento de EBD Jovens$/m);
+  assert.match(info, /^Page size:\s+595\.28 x 841\.89 pts \(A4\)$/m);
+  assert.match(info, /^JavaScript:\s+no$/m);
+  const fonts = execFileSync('pdffonts', [await pdf.path()], {encoding:'utf8'});
+  assert.match(fonts, /^Helvetica\s+Type 1\s+WinAnsi\s+no\s+no\s+yes\s/m);
+  assert.match(fonts, /^Helvetica-Bold\s+Type 1\s+WinAnsi\s+no\s+no\s+yes\s/m);
+  // An independent layout reader must not locate glyphs outside the A4 margins.
+  const bbox = execFileSync('pdftotext', ['-bbox', await pdf.path(), '-'], {encoding:'utf8'});
+  let words = 0;
+  for (const match of bbox.matchAll(/<word xMin="([^"]+)" yMin="([^"]+)" xMax="([^"]+)" yMax="([^"]+)">/g)) {
+    const [,xMin,yMin,xMax,yMax] = match.map(Number);
+    assert.ok(xMin >= 56 && xMax <= 539 && yMin >= 56 && yMax <= 786, 'Texto fora da margem: '+match[0]);
+    words++;
+  }
+  assert.ok(words > 100, 'O PDF contém texto extraível na área de impressão');
+
   assert.equal(await first.evaluate(() => localStorage.getItem('ebd-v1')), raw);
   const fresh = await page();
   assert.equal(await fresh.evaluate(() => localStorage.getItem('ebd-v1')), null);
