@@ -1,4 +1,4 @@
-Planejador EBD Jovens — candidato local v1.0.2
+Planejador EBD Jovens — candidato local v1.0.3
 
 1. Extraia o ZIP em uma pasta nova. Preserve LICENSE e licenses/ com o pacote.
    VERSION.txt identifica a versão; SHA256SUMS permite conferir os arquivos
@@ -26,10 +26,13 @@ aplicáveis aos componentes antes de redistribuição comercial.
 Validação automatizada: Chromium em Linux; o comando de instalação para
 Windows é fornecido, mas não há teste físico nesse sistema ou em dispositivos
 móveis. Não há serviço de suporte, garantia comercial ou release publicado.
-O PDF-lib substitui jsPDF nesta versão. PDF A4 com texto WinAnsi, incluindo
-acentos portugueses; caracteres não representáveis são recusados, sem alterar
-os dados locais. Use Imprimir / salvar PDF para abrir a prévia A4 e salvar
-pelo diálogo do navegador, com fontes locais (grego e hebraico validados em
-Chromium/Linux; confira os glifos em outros ambientes). Preserve o backup JSON
-para texto integral. Consulte os
-avisos das métricas Adobe AFM em licenses/Adobe-AFM.txt antes de distribuir.
+O download direto gera PDF A4 textual com fontes padrão Helvetica fornecidas
+pelo leitor PDF, sem embutir programas de fonte ou dados AFM. A codificação
+WinAnsi inclui acentos portugueses; caracteres não representáveis são
+recusados, sem alterar dados locais. As margens conservadoras podem gerar
+mais páginas; confira a representação dos glifos no leitor. A formatação
+textual é diferente da prévia. Use Imprimir / salvar PDF para abrir a prévia A4 e salvar pelo
+diálogo do navegador, com fontes locais (grego e hebraico validados em
+Chromium/Linux; confira os glifos em outros ambientes). Preserve o backup
+JSON para o texto integral. Os avisos das dependências legadas permanecem
+no repositório histórico, não no pacote estático atual.

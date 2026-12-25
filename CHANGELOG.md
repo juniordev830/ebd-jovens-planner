@@ -1,6 +1,10 @@
 # Histórico de versões
 
-## Próxima versão
+## 1.0.3
+
+- Gerador PDF textual próprio, com fontes padrão Helvetica, títulos, acentos, palavras extensas, duração e páginas A4 com margens conservadoras; sem redistribuição das métricas Adobe AFM.
+- Preservação dos avisos históricos das dependências removidas no repositório; o empacotador rejeita o motor legado.
+- Testes de estrutura PDF, Unicode não suportado, extração independente de texto e conteúdo literal sem injeção de comandos PDF.
 
 - Erros do PDF direto no cartão da lição, foco de teclado na impressão e retorno ao botão que abriu a prévia. Teste de distribuição responsivo, privacidade, carregamento sob demanda e benchmark no navegador.
 

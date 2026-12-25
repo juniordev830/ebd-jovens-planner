@@ -37,6 +37,9 @@ def package(root: Path, target: Path) -> None:
     include('LICENSE', root / 'LICENSE')
     include('licenses/DM-Sans-LICENSE.txt', root / 'src/assets/DM-Sans-LICENSE.txt')
     lock = json.loads((root / 'package-lock.json').read_text(encoding='utf-8'))
+    forbidden_pdf = re.compile(r'(?:^|/)pdf-lib(?:/|$)|@pdf-lib/|(?:^|/)jspdf(?:/|$)')
+    if any(forbidden_pdf.search(name) for name in lock['packages']):
+        raise ValueError('Motor PDF legado com direitos de redistribuição pendentes; não empacotar.')
     version = json.loads((root / 'package.json').read_text(encoding='utf-8'))['version']
     if (not isinstance(version, str) or not re.fullmatch(r'\d+\.\d+\.\d+', version)
             or lock.get('version') != version or lock['packages']['']['version'] != version):
@@ -58,10 +61,6 @@ def package(root: Path, target: Path) -> None:
             raise ValueError(f'Licença ausente: {name}')
         for path in licenses:
             include('licenses/' + name + '/' + path.name, path)
-        if name == 'node_modules/@pdf-lib/standard-fonts':
-            include('licenses/Adobe-AFM.txt', root / 'docs/licenses/Adobe-AFM.txt')
-            include('licenses/afm-MIT.txt', root / 'docs/licenses/afm-MIT.txt')
-            include('licenses/' + name + '/README.md', directory / 'README.md')
         inventory.append(f"{name}: {meta['version']} — {meta.get('license', 'consulte o texto incluído')}")
     files['licenses/DEPENDENCIAS.txt'] = ('\n'.join(inventory) + '\n').encode('utf-8')
     include('LEIA-ME.txt', root / 'docs/INSTALACAO-LOCAL.txt')

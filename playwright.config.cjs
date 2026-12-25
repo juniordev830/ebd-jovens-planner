@@ -7,7 +7,8 @@ process.env.EBD_E2E_TOKEN ||= randomBytes(32).toString('hex');
 module.exports = defineConfig({
   testDir: './e2e',
   workers: 1,
-  use: { baseURL: 'http://127.0.0.1:5173', viewport: { width: 1440, height: 1100 }, trace: 'retain-on-failure' },
+  use: { baseURL: 'http://127.0.0.1:5173', viewport: { width: 1440, height: 1100 }, trace: 'retain-on-failure',
+    launchOptions: { executablePath: process.env.EBD_CHROMIUM || undefined } },
   webServer: [
     {
       command: 'node -e "require(\'node:fs\').writeFileSync(\'laravel/database/e2e.sqlite\', \'\')" && cd laravel && php artisan migrate --force && php artisan serve --host=127.0.0.1 --port=8000',
